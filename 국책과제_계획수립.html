@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국책과제 연구개발 계획 수립 시스템</title>
+<style>
+:root {
+  --primary:#1e40af;--primary-l:#3b82f6;--accent:#7c3aed;
+  --green:#059669;--orange:#d97706;--red:#dc2626;
+  --bg:#f0f4ff;--card:#fff;--border:#e2e8f0;
+  --text:#1e293b;--muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hdr{background:linear-gradient(135deg,#1e40af,#7c3aed);color:#fff;padding:1.25rem 2rem;display:flex;align-items:center;gap:1rem}
+.hdr h1{font-size:1.3rem;font-weight:800}
+.hdr p{font-size:.8rem;opacity:.85;margin-top:.2rem}
+.steps{display:flex;align-items:center;justify-content:center;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;gap:0;flex-wrap:nowrap}
+.si{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
+.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;border:2px solid var(--border);background:#fff;color:var(--muted);transition:all .3s;flex-shrink:0}
+.si.active .sc{background:var(--primary);border-color:var(--primary);color:#fff}
+.si.done .sc{background:var(--green);border-color:var(--green);color:#fff}
+.sl{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.si.active .sl{color:var(--primary);font-weight:700}
+.si.done .sl{color:var(--green)}
+.scon{width:30px;height:2px;background:var(--border);flex-shrink:0}
+.scon.done{background:var(--green)}
+.main{max-width:920px;margin:1.5rem auto;padding:0 1rem}
+.sec{display:none}.sec.active{display:block}
+.card{background:#fff;border-radius:12px;padding:1.4rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,.08);border:1px solid var(--border)}
+.ct{font-size:.95rem;font-weight:800;color:var(--primary);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid var(--bg);display:flex;align-items:center;gap:.5rem}
+label{display:block;font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:.35rem}
+input[type=text],input[type=number],textarea,select{width:100%;padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;color:var(--text);background:#fff;transition:border-color .2s;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary-l);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+textarea{resize:vertical;min-height:90px}
+.fg{margin-bottom:.9rem}
+.upload-area{border:2px dashed var(--border);border-radius:12px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);position:relative}
+.upload-area:hover,.upload-area.dragover{border-color:var(--primary-l);background:#eff6ff}
+.upload-icon{font-size:2.5rem;margin-bottom:.6rem}
+.upload-area p{color:var(--muted);font-size:.88rem}
+.upload-area strong{color:var(--primary)}
+#file-input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file-badge{display:inline-flex;align-items:center;gap:.5rem;background:#eff6ff;color:var(--primary);padding:.4rem .9rem;border-radius:20px;font-size:.82rem;font-weight:600;margin-top:.75rem}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.4rem;border-radius:8px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#1e3a8a;box-shadow:0 4px 12px rgba(30,64,175,.3);transform:translateY(-1px)}
+.btn-secondary{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-secondary:hover{background:#eff6ff}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#047857}
+.btn-warn{background:var(--orange);color:#fff}
+.btn-warn:hover{background:#b45309}
+.btn-sm{padding:.35rem .8rem;font-size:.78rem}
+.btn-icon{padding:.35rem .6rem;font-size:.85rem}
+.bg{display:flex;gap:.6rem;margin-top:1.25rem;justify-content:flex-end;flex-wrap:wrap}
+.org-list{display:flex;flex-direction:column;gap:.7rem}
+.oc{border:1.5px solid var(--border);border-radius:10px;padding:1rem;background:#fff;position:relative}
+.oc.main-org{border-color:var(--primary);background:#f0f5ff}
+.oc.sub-org{border-color:var(--accent);background:#faf5ff}
+.role-badge{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:800;margin-bottom:.7rem}
+.main-org .role-badge{background:var(--primary);color:#fff}
+.sub-org .role-badge{background:var(--accent);color:#fff}
+.org-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.5rem}
+.rm-btn{position:absolute;top:.7rem;right:.7rem;background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;padding:.2rem .4rem;border-radius:4px;transition:background .2s;line-height:1}
+.rm-btn:hover{background:#fee2e2}
+.add-org-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.8rem;border:2px dashed var(--border);border-radius:10px;background:none;cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:600;transition:all .2s;font-family:inherit}
+.add-org-btn:hover{border-color:var(--primary-l);color:var(--primary);background:#eff6ff}
+.tc-card{border:1.5px solid var(--border);border-radius:10px;margin-bottom:.75rem;overflow:hidden}
+.tc-header{padding:.7rem 1rem;display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:.9rem}
+.main-org .tc-header{background:var(--primary);color:#fff}
+.sub-org .tc-header{background:var(--accent);color:#fff}
+.tc-body{padding:.75rem 1rem}
+.tc-item{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--bg)}
+.tc-item:last-child{border-bottom:none}
+.bullet{color:var(--primary-l);font-weight:900;flex-shrink:0}
+.sub-org .bullet{color:var(--accent)}
+.tc-item input{border:none;border-bottom:1px dashed transparent;border-radius:0;padding:.15rem .3rem;font-size:.85rem;background:transparent;transition:border-color .2s}
+.tc-item input:focus{border-bottom-color:var(--primary-l);background:#f8fbff;box-shadow:none}
+.add-item-btn{display:flex;align-items:center;gap:.3rem;background:none;border:none;color:var(--primary-l);cursor:pointer;font-size:.8rem;font-weight:600;padding:.3rem 0;font-family:inherit;margin-top:.3rem}
+.add-item-btn:hover{color:var(--primary)}
+.period-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.stage-years{display:flex;flex-direction:column;gap:.5rem}
+.sy-row{display:flex;align-items:center;gap:.75rem;font-size:.88rem}
+.sy-row label{margin-bottom:0;white-space:nowrap;min-width:70px}
+.sy-row input{width:80px}
+.matrix-wrap{overflow-x:auto}
+.mtbl{width:100%;border-collapse:collapse;font-size:.79rem;min-width:600px}
+.mtbl th{background:var(--primary);color:#fff;padding:.55rem .7rem;text-align:center;white-space:nowrap;border:1px solid #1e3a8a}
+.mtbl th.sub-th{background:var(--accent)}
+.mtbl td{padding:.45rem .6rem;border:1px solid var(--border);vertical-align:top}
+.mtbl tr:nth-child(even) td{background:#f8faff}
+.mtbl td.org-cell{background:#f0f5ff;font-weight:700;font-size:.78rem;white-space:nowrap;text-align:center}
+.mtbl td.org-cell.sub{background:#faf5ff}
+.mtbl textarea{min-height:60px;font-size:.78rem;border-radius:6px}
+.stage-header{background:#e0e7ff!important;font-weight:800;color:var(--primary)!important;text-align:center}
+.year-header{background:#ede9fe!important;font-weight:700;color:var(--accent)!important}
+
+/* Final output */
+.final-wrap{background:#fff}
+.print-header{text-align:center;padding:1.5rem;border-bottom:3px solid var(--primary);margin-bottom:1rem}
+.print-header h2{font-size:1.3rem;font-weight:900;color:var(--primary);margin-bottom:.3rem}
+.print-header p{font-size:.85rem;color:var(--muted)}
+.org-chart-wrap{padding:1.5rem;background:#f8faff;border-radius:10px;border:1.5px solid var(--border);margin-bottom:1rem}
+.oc-row{display:flex;flex-direction:column;align-items:center;gap:0}
+.oc-main-box{background:var(--primary);color:#fff;padding:.8rem 2rem;border-radius:8px;font-weight:800;font-size:.9rem;text-align:center;min-width:200px;box-shadow:0 3px 10px rgba(30,64,175,.3)}
+.oc-arrow{display:flex;flex-direction:column;align-items:center;height:36px;position:relative}
+.oc-arrow::before{content:'';width:2px;height:28px;background:var(--primary);display:block}
+.oc-arrow::after{content:'▼';color:var(--primary);font-size:.65rem;margin-top:-3px}
+.oc-subs{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.oc-sub-box{background:#fff;border:2px solid var(--accent);padding:.65rem 1.1rem;border-radius:8px;font-weight:700;font-size:.82rem;text-align:center;min-width:140px;color:var(--accent)}
+.oc-sub-box small{display:block;font-size:.72rem;color:var(--muted);font-weight:400;margin-top:.2rem}
+.result-section{margin-bottom:1.5rem}
+.rs-title{font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:.6rem;padding:.4rem .8rem;background:#eff6ff;border-radius:6px;border-left:4px solid var(--primary)}
+.rs-org{border:1.5px solid var(--border);border-radius:8px;margin-bottom:.6rem;overflow:hidden}
+.rs-org-hdr{padding:.55rem 1rem;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:.6rem}
+.main-org .rs-org-hdr{background:var(--primary);color:#fff}
+.sub-org .rs-org-hdr{background:var(--accent);color:#fff}
+.rs-org-body{padding:.65rem 1rem;font-size:.83rem}
+.rs-org-body li{margin-left:1.2rem;margin-bottom:.25rem;line-height:1.5}
+
+/* Loading */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:1rem}
+.loading-overlay.show{display:flex}
+.spinner{width:40px;height:40px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:var(--primary);font-weight:700;font-size:.95rem}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--text);color:#fff;padding:.7rem 1.4rem;border-radius:8px;font-size:.88rem;z-index:999;transition:transform .3s;box-shadow:0 4px 20px rgba(0,0,0,.2);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:.8rem 1rem;font-size:.83rem;color:var(--primary);margin-bottom:1rem;display:flex;align-items:flex-start;gap:.5rem}
+.chip{display:inline-block;background:#eff6ff;color:var(--primary);padding:.18rem .55rem;border-radius:20px;font-size:.72rem;margin:.1rem;border:1px solid #bfdbfe}
+.chip.accent{background:#f5f3ff;color:var(--accent);border-color:#ddd6fe}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.section-divider{height:1px;background:var(--border);margin:1rem 0}
+.mini-label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
+@media(max-width:640px){.org-grid,.grid2{grid-template-columns:1fr}.sl{display:none}.scon{width:15px}}
+@media print{
+  .hdr,.steps,.bg,.no-print{display:none!important}
+  .card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  body{background:#fff}
+  .sec{display:block!important}
+  .sec:not(#section-5){display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">분석 중...</div>
+</div>
+<div id="toast" class="toast"></div>
+
+<div class="hdr">
+  <div>
+    <h1>🏛️ 국책과제 연구개발 계획 수립 시스템</h1>
+    <p>RFP 분석 → 기관 구성 → 기술개발내용 → 연구기간 → 추진체계까지 체계적으로 수립</p>
+  </div>
+</div>
+
+<div class="steps" id="step-indicator"></div>
+
+<div class="main">
+  <!-- STEP 1 -->
+  <div class="sec active" id="section-1">
+    <div class="card">
+      <div class="ct">📄 STEP 1 — 과제 정보 입력</div>
+      <div class="fg">
+        <label>RFP / 공고문 업로드 (선택)</label>
+        <div class="upload-area" id="upload-area">
+          <input type="file" id="file-input" accept=".pdf,.txt,.hwp,.docx">
+          <div class="upload-icon">📎</div>
+          <p><strong>파일을 여기에 드래그하거나 클릭</strong>하여 업로드</p>
+          <p style="margin-top:.35rem;font-size:.78rem">PDF, TXT, HWP, DOCX 지원</p>
+          <div id="file-badge-wrap"></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label>RFP 주요 내용 (직접 입력 / 파일 업로드 시 자동 채움)</label>
+        <textarea id="rfp-text" rows="4" placeholder="공고문 또는 RFP의 핵심 내용을 입력하세요...&#10;예) 본 과제는 도심 자율주행 환경에서 레벨4 자율주행 기술 개발을 목표로..."></textarea>
+      </div>
+      <div class="section-divider"></div>
+      <div class="grid2">
+        <div class="fg">
+          <label>과제명 <span style="color:red">*</span></label>
+          <input type="text" id="project-name" placeholder="예) 도심 환경 자율주행 레벨4 기술 개발">
+        </div>
+        <div class="fg">
+          <label>총 연구개발기간</label>
+          <input type="text" id="total-period" placeholder="예) 5년 (2단계)">
+        </div>
+      </div>
+      <div class="fg">
+        <label>주요 개발 기술 <span style="color:red">*</span></label>
+        <textarea id="tech-input" rows="3" placeholder="개발 기술을 쉼표 또는 줄바꿈으로 구분하여 입력하세요&#10;예) 자율주행, AI 인지, 라이다 센서 융합, V2X 통신, 기능안전"></textarea>
+        <div style="margin-top:.5rem" id="tech-chips"></div>
+      </div>
+      <div class="bg">
+        <button class="btn btn-primary" onclick="toStep2()">기관 구성 자동 제안 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="sec" id="section-2">
+    <div class="card">
+      <div class="ct">🏢 STEP 2 — 연구기관 구성</div>
+      <div class="info-box">
+        💡 <span>입력한 기술을 분석하여 적합한 기관 구성을 제안했습니다. 기관 역할·유형·설명을 자유롭게 수정하고, 기관을 추가·삭제할 수 있습니다.</span>
+      </div>
+      <div class="org-list" id="org-list"></div>
+      <button class="add-org-btn" onclick="addOrg()" style="margin-top:.75rem">
+        ＋ 공동연구개발기관 추가
+      </button>
+      <div class="bg">
+        <button class="btn btn-secondary" onclick="goStep(1)">← 이전</button>
+        <button class="btn btn-primary" onclick="toStep3()">기술개발내용 자동 생성 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="sec" id="section-3">
+    <div class="card">
+      <div class="ct">🔬 STEP 3 — 기관별 기술개발내용</div>
+      <div class="info-box">
+        💡 <span>기관별 기술개발내용을 개조식으로 정리했습니다. 항목을 직접 수정하거나 추가할 수 있습니다.</span>
+      </div>
+      <div id="tech-content-list"></div>
+      <div class="bg">
+        <button class="btn btn-secondary" onclick="goStep(2)">← 이전</button>
+        <button class="btn btn-primary" onclick="toStep4()">연구기간 설정 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="sec" id="section-4">
+    <div class="card">
+      <div class="ct">📅 STEP 4 — 연구개발기간 설정</div>
+      <div class="grid2" id="period-ctrl">
+        <div class="fg">
+          <label>연구 단계 수</label>
+          <select id="stage-count" onchange="renderYearInputs()">
+            <option value="1">1단계</option>
+            <option value="2" selected>2단계</option>
+            <option value="3">3단계</option>
+          </select>
+        </div>
+        <div></div>
+      </div>
+      <div class="stage-years" id="stage-years"></div>
+      <div class="bg" style="justify-content:flex-start;margin-bottom:1rem">
+        <button class="btn btn-warn" onclick="buildMatrix()">단계/연차별 기술개발내용 생성 ↓</button>
+      </div>
+      <div id="matrix-wrap"></div>
+      <div class="bg">
+        <button class="btn btn-secondary" onclick="goStep(3)">← 이전</button>
+        <button class="btn btn-primary" id="to-step5-btn" onclick="toStep5()" style="display:none">추진체계 생성 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="sec" id="section-5">
+    <div class="card no-print" style="margin-bottom:.5rem">
+      <div class="ct">🎯 STEP 5 — 추진체계 및 최종 결과물</div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+        <button class="btn btn-success" onclick="saveHTML()">💾 HTML 파일 저장</button>
+        <button class="btn btn-secondary" onclick="goStep(4)">← 이전</button>
+      </div>
+    </div>
+    <div id="final-output"></div>
+  </div>
+</div>
+
+<script>
+/* ===== STATE ===== */
+const S = {
+  step: 1,
+  projectName: '',
+  totalPeriod: '',
+  rfpText: '',
+  technologies: [],
+  orgs: [],          // [{id,role,type,desc,cls}]
+  techContent: {},   // {orgId: ['item1','item2',...]}
+  stages: 2,
+  stageYears: [2,2],
+  matrix: {},        // {stage:{year:{orgId:'text'}}}
+};
+let orgId = 0;
+
+/* ===== STEP DEFS ===== */
+const STEPS = [
+  {n:1,label:'과제 정보'},
+  {n:2,label:'기관 구성'},
+  {n:3,label:'기술개발내용'},
+  {n:4,label:'연구기간'},
+  {n:5,label:'추진체계'},
+];
+
+/* ===== TECH → ORG MAPPING ===== */
+const TECH_MAP = [
+  {kw:['자율주행','autonomous','레벨4','레벨3'],
+   main:{type:'완성차 제조업체',desc:'차량 시스템 통합 및 과제 총괄'},
+   subs:[
+     {type:'AI·인지 전문기업',desc:'자율주행 AI 알고리즘 개발'},
+     {type:'센서·인지 전문기업',desc:'라이다·카메라 센서 융합 개발'},
+     {type:'고정밀지도 전문기업',desc:'HD맵 및 정밀측위 기술 개발'},
+   ]},
+  {kw:['전기차','ev ','bev','배터리','전동화'],
+   main:{type:'완성차/모빌리티 기업',desc:'전기차 시스템 통합 및 과제 총괄'},
+   subs:[
+     {type:'배터리 전문기업',desc:'고에너지밀도 배터리 셀 개발'},
+     {type:'전력전자 전문기업',desc:'인버터·BMS 개발'},
+   ]},
+  {kw:['로봇','협동로봇','robot','매니퓰레이터','매니플'],
+   main:{type:'로봇 제조업체',desc:'로봇 플랫폼 개발 및 과제 총괄'},
+   subs:[
+     {type:'AI·로봇제어 전문기업',desc:'AI 기반 로봇 제어 알고리즘 개발'},
+     {type:'액추에이터 전문기업',desc:'고성능 액추에이터 모듈 개발'},
+   ]},
+  {kw:['ai','인공지능','딥러닝','머신러닝','llm','생성형'],
+   main:{type:'AI 전문기업',desc:'AI 플랫폼 개발 및 과제 총괄'},
+   subs:[
+     {type:'데이터 전문기업',desc:'AI 학습 데이터 구축·관리'},
+     {type:'클라우드 인프라 기업',desc:'AI 서비스 인프라 구축'},
+   ]},
+  {kw:['반도체','칩','chip','soc','집적회로'],
+   main:{type:'반도체 설계 기업',desc:'핵심 칩 설계 및 과제 총괄'},
+   subs:[
+     {type:'파운드리 기업',desc:'반도체 제조 공정 개발'},
+     {type:'EDA·IP 전문기업',desc:'설계 자동화 및 IP 개발'},
+   ]},
+  {kw:['통신','5g','6g','v2x','iot','네트워크'],
+   main:{type:'통신 전문기업',desc:'통신 시스템 개발 및 과제 총괄'},
+   subs:[
+     {type:'네트워크 장비 기업',desc:'통신 단말·기지국 장비 개발'},
+     {type:'보안 전문기업',desc:'통신 보안 암호화 기술 개발'},
+   ]},
+  {kw:['드론','무인기','uav','uam','도심항공'],
+   main:{type:'드론·UAM 제조업체',desc:'비행체 개발 및 과제 총괄'},
+   subs:[
+     {type:'항법·제어 전문기업',desc:'자율비행 항법 제어 개발'},
+     {type:'통신·관제 전문기업',desc:'비행 통신·관제 시스템 개발'},
+   ]},
+  {kw:['의료','헬스케어','진단','바이오','의약'],
+   main:{type:'의료기기 기업',desc:'의료기기 개발 및 과제 총괄'},
+   subs:[
+     {type:'AI 의료 전문기업',desc:'AI 진단 알고리즘 개발'},
+     {type:'임상·인증 기관',desc:'임상 시험 및 인허가 지원'},
+   ]},
+  {kw:['에너지','태양광','풍력','수소','연료전지','ess'],
+   main:{type:'에너지 전문기업',desc:'에너지 시스템 개발 및 과제 총괄'},
+   subs:[
+     {type:'그린수소 전문기업',desc:'수전해·수소 생산 기술 개발'},
+     {type:'에너지저장 전문기업',desc:'대용량 ESS 개발'},
+   ]},
+  {kw:['소프트웨어','sw','플랫폼','클라우드','saas'],
+   main:{type:'SW 플랫폼 기업',desc:'핵심 소프트웨어 개발 및 과제 총괄'},
+   subs:[
+     {type:'클라우드 인프라 기업',desc:'클라우드 플랫폼 구축·운영'},
+     {type:'보안 전문기업',desc:'사이버보안 기술 개발'},
+   ]},
+];
+
+const DEFAULT_MAP = {
+  main:{type:'대기업·중견기업',desc:'핵심 기술 개발 및 과제 총괄'},
+  subs:[
+    {type:'전문기술기업 A',desc:'핵심 기술 모듈 개발'},
+    {type:'전문기술기업 B',desc:'시스템 검증 및 실증'},
+  ]
+};
+
+/* ===== CONTENT TEMPLATES ===== */
+const CONTENT_DB = {
+  '완성차 제조업체':['차량 시스템 통합 아키텍처 설계 및 개발','자율주행 플랫폼 통합 검증 및 실증 평가','차량 동역학 제어 알고리즘 개발','기능안전(ISO 26262) 기반 안전 시스템 설계','양산 적용을 위한 원가·생산성 분석','과제 총괄 관리 및 성과 목표 관리'],
+  '완성차/모빌리티 기업':['전기차 통합 시스템 아키텍처 설계','차량 에너지 관리 시스템(EMS) 개발','충전 인프라 연동 플랫폼 개발','실차 기반 성능·내구성 검증'],
+  'AI·인지 전문기업':['딥러닝 기반 객체 인식·추적 알고리즘 개발','자율주행 상황 판단 AI 모델 개발','시뮬레이션 기반 AI 학습 데이터 생성·관리','엣지 AI 경량화 및 실시간 처리 최적화','AI 성능 검증 프레임워크 구축'],
+  '센서·인지 전문기업':['라이다·카메라 센서 융합(Sensor Fusion) 개발','악천후 환경 대응 센서 인식 고도화','센서 캘리브레이션 및 자동 보정 알고리즘 개발','센서 하드웨어 소형화·경량화 설계'],
+  '고정밀지도 전문기업':['HD맵 자동 생성 및 업데이트 기술 개발','GNSS·IMU 융합 정밀측위 알고리즘 개발','맵 정확도 검증 및 품질 관리 체계 수립'],
+  'AI·로봇제어 전문기업':['강화학습 기반 로봇 작업 자동화 기술 개발','실시간 충돌 회피 경로 계획 알고리즘 개발','다관절 로봇 제어 소프트웨어 개발','로봇 운영체제(ROS2) 기반 시스템 구축'],
+  '액추에이터 전문기업':['고토크 저소음 서보 액추에이터 설계·제작','모터 드라이버 및 제어 보드 개발','열관리 시스템 설계 및 검증'],
+  '로봇 제조업체':['로봇 기계 구조 설계 및 시작품 제작','인간-로봇 협력(HRC) 인터페이스 개발','로봇 시스템 통합 및 현장 실증','CE·KC 안전인증 획득 추진'],
+  'AI 전문기업':['AI 핵심 알고리즘 설계 및 개발','대규모 AI 학습 파이프라인 구축','설명가능 AI(XAI) 기반 신뢰성 검증 체계 수립','AI 모델 경량화 및 배포 자동화 기술 개발'],
+  '데이터 전문기업':['고품질 학습 데이터 수집·정제·라벨링 체계 구축','데이터 품질 관리(QA) 프로세스 수립','합성 데이터 생성 기술 개발','데이터 거버넌스 정책 수립'],
+  '클라우드 인프라 기업':['AI 학습·추론용 GPU 클러스터 인프라 구축','MLOps 파이프라인 설계 및 운영','서비스 고가용성·보안 아키텍처 설계'],
+  '배터리 전문기업':['고에너지밀도 리튬이온/전고체 배터리 셀 개발','배터리 관리 시스템(BMS) 알고리즘 고도화','배터리 열관리 기술 개발','배터리 수명 예측 AI 모델 개발'],
+  '전력전자 전문기업':['고효율 전력변환장치(인버터) 개발','온보드 충전기(OBC) 설계 및 최적화','GaN·SiC 전력반도체 적용 효율 개선'],
+  '반도체 설계 기업':['AI 추론용 신경망처리장치(NPU) 설계','저전력 고성능 SoC 아키텍처 개발','FPGA 기반 프로토타입 설계 검증','반도체 설계 자동화(EDA) 환경 구축'],
+  '파운드리 기업':['첨단 공정 적용 제조 기술 개발','수율 향상을 위한 공정 최적화','패키징 및 테스트 공정 개발'],
+  '통신 전문기업':['저지연·고신뢰 V2X 통신 모듈 개발','MEC 기반 실시간 데이터 처리 기술 개발','통신 보안 프로토콜 설계 및 검증'],
+  '드론·UAM 제조업체':['멀티로터 비행체 기계 구조 설계·제작','자율비행 통합 시스템 개발 및 검증','형식증명(KAS) 획득을 위한 인증 추진'],
+  '의료기기 기업':['핵심 의료기기 하드웨어 플랫폼 개발','임상 데이터 기반 성능 검증 및 최적화','식약처 인허가(GMP) 절차 추진'],
+  'AI 의료 전문기업':['AI 기반 영상 진단 알고리즘 개발','전자건강기록(EHR) 데이터 분석 모델 개발','AI 의료기기 소프트웨어(SaMD) 인증 추진'],
+  '에너지 전문기업':['대용량 에너지 변환·저장 시스템 설계','에너지 관리 시스템(EMS) 개발','실증 사이트 구축 및 장기 성능 검증'],
+  'SW 플랫폼 기업':['핵심 소프트웨어 플랫폼 아키텍처 설계','API 게이트웨이 및 마이크로서비스 개발','플랫폼 보안 및 DevSecOps 체계 구축'],
+  'DEFAULT':['핵심 기술 요소 설계 및 프로토타입 개발','기술 성능 검증 및 최적화 연구','시스템 통합 및 인터페이스 개발','성능 시험 및 기술 완성도 검증','성과물 문서화 및 기술이전 준비'],
+};
+
+/* stage content prefix sets */
+const STAGE_PREFIX = [
+  ['요구사항 분석 및 기술 기획','핵심 알고리즘 설계','프로토타입 개발 및 기초 검증'],
+  ['핵심 기술 고도화','통합 시스템 구축','성능 최적화 및 중간 검증'],
+  ['실증 기반 고도화','양산·상용화 기술 개발','최종 성능 검증 및 인증 획득'],
+];
+
+/* ===== UTILITIES ===== */
+function showLoading(msg='분석 중...'){
+  document.getElementById('loading-text').textContent=msg;
+  document.getElementById('loading').classList.add('show');
+}
+function hideLoading(){document.getElementById('loading').classList.remove('show')}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function $(id){return document.getElementById(id)}
+
+/* ===== STEP NAVIGATION ===== */
+function renderStepIndicator(){
+  const wrap=$('step-indicator');
+  wrap.innerHTML='';
+  STEPS.forEach((st,i)=>{
+    const done=S.step>st.n, active=S.step===st.n;
+    const div=document.createElement('div');
+    div.className='si'+(active?' active':'')+(done?' done':'');
+    div.innerHTML=`<div class="sc">${done?'✓':st.n}</div><div class="sl">${st.label}</div>`;
+    wrap.appendChild(div);
+    if(i<STEPS.length-1){
+      const con=document.createElement('div');
+      con.className='scon'+(done?' done':'');
+      wrap.appendChild(con);
+    }
+  });
+}
+function goStep(n){
+  S.step=n;
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  $('section-'+n).classList.add('active');
+  renderStepIndicator();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===== STEP 1 → STEP 2 ===== */
+function toStep2(){
+  const name=$('project-name').value.trim();
+  const tech=$('tech-input').value.trim();
+  if(!name){toast('⚠️ 과제명을 입력해주세요');return;}
+  if(!tech){toast('⚠️ 주요 개발 기술을 입력해주세요');return;}
+  S.projectName=name;
+  S.totalPeriod=$('total-period').value.trim();
+  S.rfpText=$('rfp-text').value.trim();
+  S.technologies=tech.split(/[,\n，、]/).map(t=>t.trim()).filter(Boolean);
+  showLoading('기관 구성 분석 중...');
+  setTimeout(()=>{
+    buildOrgSuggestions();
+    renderOrgList();
+    hideLoading();
+    goStep(2);
+  },600);
+}
+
+function buildOrgSuggestions(){
+  S.orgs=[];
+  orgId=0;
+  const techStr=(S.technologies.join(' ')+' '+S.rfpText).toLowerCase();
+  let matched=null;
+  for(const m of TECH_MAP){
+    if(m.kw.some(k=>techStr.includes(k))){matched=m;break;}
+  }
+  if(!matched)matched=DEFAULT_MAP;
+
+  // Main org
+  S.orgs.push({id:++orgId,role:'주관연구개발기관',type:matched.main.type,desc:matched.main.desc,cls:'main-org'});
+
+  // Sub orgs
+  matched.subs.forEach((s,i)=>{
+    const letter=['A','B','C','D'][i]||String.fromCharCode(65+i);
+    S.orgs.push({id:++orgId,role:`공동연구개발기관${letter}`,type:s.type,desc:s.desc,cls:'sub-org'});
+  });
+}
+
+function addOrg(){
+  const i=S.orgs.filter(o=>o.cls==='sub-org').length;
+  const letter=['A','B','C','D','E','F'][i]||String.fromCharCode(65+i);
+  S.orgs.push({id:++orgId,role:`공동연구개발기관${letter}`,type:'전문기술기업',desc:'기술 모듈 개발 및 검증',cls:'sub-org'});
+  renderOrgList();
+}
+
+function removeOrg(id){
+  const org=S.orgs.find(o=>o.id===id);
+  if(org&&org.cls==='main-org'){toast('⚠️ 주관연구개발기관은 삭제할 수 없습니다');return;}
+  S.orgs=S.orgs.filter(o=>o.id!==id);
+  reindexSubOrgs();
+  renderOrgList();
+}
+
+function reindexSubOrgs(){
+  let i=0;
+  S.orgs.filter(o=>o.cls==='sub-org').forEach(o=>{
+    const letter=['A','B','C','D','E','F'][i++]||String.fromCharCode(64+i);
+    o.role=`공동연구개발기관${letter}`;
+  });
+}
+
+function renderOrgList(){
+  const wrap=$('org-list');
+  wrap.innerHTML='';
+  S.orgs.forEach(org=>{
+    const d=document.createElement('div');
+    d.className=`oc ${org.cls}`;
+    d.innerHTML=`
+      <div class="role-badge">${org.role}</div>
+      ${org.cls!=='main-org'?`<button class="rm-btn" onclick="removeOrg(${org.id})" title="삭제">✕</button>`:''}
+      <div class="org-grid">
+        <div>
+          <div class="mini-label">기관 유형</div>
+          <input type="text" value="${esc(org.type)}" onchange="updateOrg(${org.id},'type',this.value)" placeholder="예) AI 전문기업">
+        </div>
+        <div>
+          <div class="mini-label">역할 설명</div>
+          <input type="text" value="${esc(org.desc)}" onchange="updateOrg(${org.id},'desc',this.value)" placeholder="예) AI 알고리즘 개발">
+        </div>
+      </div>
+    `;
+    wrap.appendChild(d);
+  });
+}
+
+function updateOrg(id,field,val){
+  const org=S.orgs.find(o=>o.id===id);
+  if(org)org[field]=val;
+}
+
+/* ===== STEP 2 → STEP 3 ===== */
+function toStep3(){
+  if(S.orgs.length===0){toast('⚠️ 기관을 최소 1개 이상 구성해주세요');return;}
+  // sync from DOM
+  S.orgs.forEach(org=>{
+    const card=document.querySelector(`[data-orgid="${org.id}"]`);
+    // values already synced via onchange
+  });
+  showLoading('기술개발내용 생성 중...');
+  setTimeout(()=>{
+    generateTechContent();
+    renderTechContentList();
+    hideLoading();
+    goStep(3);
+  },700);
+}
+
+function generateTechContent(){
+  S.techContent={};
+  S.orgs.forEach(org=>{
+    let items=CONTENT_DB[org.type];
+    if(!items){
+      // partial match
+      const k=Object.keys(CONTENT_DB).find(key=>org.type.includes(key.split('·')[0])||key.includes(org.type.split('·')[0]));
+      items=k?CONTENT_DB[k]:CONTENT_DB['DEFAULT'];
+    }
+    // add tech-specific items
+    const extras=[];
+    S.technologies.forEach(t=>{
+      const tl=t.toLowerCase();
+      if(tl.includes('센서')&&org.type.includes('센서'))extras.push(`${t} 기반 환경 인식 알고리즘 개발`);
+      if(tl.includes('보안')&&(org.type.includes('보안')||org.type.includes('통신')))extras.push('사이버보안 위협 분석 및 대응 기술 개발');
+      if(tl.includes('시뮬')&&org.cls==='main-org')extras.push('시뮬레이션 기반 가상 검증 환경 구축');
+    });
+    const merged=[...new Set([...items,...extras])].slice(0,6);
+    S.techContent[org.id]=[...merged];
+  });
+}
+
+function renderTechContentList(){
+  const wrap=$('tech-content-list');
+  wrap.innerHTML='';
+  S.orgs.forEach(org=>{
+    const items=S.techContent[org.id]||[];
+    const d=document.createElement('div');
+    d.className=`tc-card ${org.cls}`;
+    const listHtml=items.map((item,idx)=>`
+      <div class="tc-item">
+        <span class="bullet">▶</span>
+        <input type="text" value="${esc(item)}" onchange="updateTechItem(${org.id},${idx},this.value)" style="flex:1">
+        <button class="btn btn-icon" style="color:var(--red);background:none;border:none;cursor:pointer;padding:.2rem .4rem" onclick="removeTechItem(${org.id},${idx})">✕</button>
+      </div>`).join('');
+    d.innerHTML=`
+      <div class="tc-header">
+        <span>${org.role}</span>
+        <span style="font-size:.78rem;opacity:.85">(${org.type})</span>
+      </div>
+      <div class="tc-body" id="tc-body-${org.id}">
+        ${listHtml}
+        <button class="add-item-btn" onclick="addTechItem(${org.id})">＋ 항목 추가</button>
+      </div>
+    `;
+    wrap.appendChild(d);
+  });
+}
+
+function updateTechItem(orgId,idx,val){
+  if(S.techContent[orgId])S.techContent[orgId][idx]=val;
+}
+function removeTechItem(orgId,idx){
+  if(S.techContent[orgId])S.techContent[orgId].splice(idx,1);
+  renderTechContentList();
+}
+function addTechItem(orgId){
+  if(!S.techContent[orgId])S.techContent[orgId]=[];
+  S.techContent[orgId].push('새 기술개발내용 입력');
+  renderTechContentList();
+}
+
+/* ===== STEP 3 → STEP 4 ===== */
+function toStep4(){
+  syncTechContent();
+  renderYearInputs();
+  goStep(4);
+}
+
+function syncTechContent(){
+  // Sync from DOM inputs
+  S.orgs.forEach(org=>{
+    const body=$(`tc-body-${org.id}`);
+    if(!body)return;
+    const inputs=body.querySelectorAll('input[type=text]');
+    S.techContent[org.id]=Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);
+  });
+}
+
+function renderYearInputs(){
+  const n=parseInt($('stage-count').value)||2;
+  S.stages=n;
+  const wrap=$('stage-years');
+  wrap.innerHTML='';
+  for(let i=0;i<n;i++){
+    const prev=S.stageYears[i]||2;
+    const row=document.createElement('div');
+    row.className='sy-row';
+    row.innerHTML=`<label>${i+1}단계 연차</label><input type="number" min="1" max="5" value="${prev}" onchange="updateStageYear(${i},this.value)"> 년`;
+    wrap.appendChild(row);
+  }
+  S.stageYears=Array.from({length:n},(_,i)=>S.stageYears[i]||2);
+}
+
+function updateStageYear(idx,val){
+  S.stageYears[idx]=Math.max(1,parseInt(val)||1);
+}
+
+function buildMatrix(){
+  // Sync year inputs
+  for(let i=0;i<S.stages;i++){
+    const inputs=document.querySelectorAll('.sy-row input');
+    if(inputs[i])S.stageYears[i]=Math.max(1,parseInt(inputs[i].value)||1);
+  }
+  generateMatrixContent();
+  renderMatrix();
+  $('to-step5-btn').style.display='';
+  toast('✅ 단계·연차별 기술개발내용이 생성되었습니다');
+}
+
+function generateMatrixContent(){
+  S.matrix={};
+  for(let st=0;st<S.stages;st++){
+    S.matrix[st]={};
+    const years=S.stageYears[st]||2;
+    for(let yr=0;yr<years;yr++){
+      S.matrix[st][yr]={};
+      S.orgs.forEach(org=>{
+        const items=S.techContent[org.id]||[];
+        const total=items.length;
+        if(total===0){S.matrix[st][yr][org.id]='';return;}
+        // distribute items across stages and years
+        const totalYears=S.stageYears.reduce((a,b)=>a+b,0);
+        let absYear=yr;
+        for(let s=0;s<st;s++)absYear+=S.stageYears[s]||2;
+        const stageRatio=absYear/Math.max(1,totalYears-1);
+        const prefix=STAGE_PREFIX[Math.min(st,STAGE_PREFIX.length-1)][Math.min(yr,2)];
+        // pick items relevant to this stage
+        const chunk=Math.ceil(total/(S.stageYears[st]||2));
+        const start=yr*chunk;
+        const slice=items.slice(start,start+Math.max(1,chunk));
+        S.matrix[st][yr][org.id]='• '+slice.join('\n• ');
+      });
+    }
+  }
+}
+
+function renderMatrix(){
+  const wrap=$('matrix-wrap');
+  // Build header
+  let colHeaders=`<th rowspan="2" style="min-width:100px">기관</th>`;
+  for(let st=0;st<S.stages;st++){
+    const yrs=S.stageYears[st]||2;
+    colHeaders+=`<th colspan="${yrs}" class="">${st+1}단계</th>`;
+  }
+  let yearRow='';
+  for(let st=0;st<S.stages;st++){
+    const yrs=S.stageYears[st]||2;
+    for(let yr=0;yr<yrs;yr++){
+      yearRow+=`<th class="sub-th">${yr+1}년차</th>`;
+    }
+  }
+  // Rows
+  let rows='';
+  S.orgs.forEach(org=>{
+    let cells=`<td class="org-cell${org.cls==='sub-org'?' sub':''}">${org.role}<br><small style="font-size:.7rem;color:var(--muted);font-weight:400">${org.type}</small></td>`;
+    for(let st=0;st<S.stages;st++){
+      const yrs=S.stageYears[st]||2;
+      for(let yr=0;yr<yrs;yr++){
+        const val=(S.matrix[st]&&S.matrix[st][yr]&&S.matrix[st][yr][org.id])||'';
+        cells+=`<td><textarea style="width:100%;min-width:140px" onchange="updateMatrix(${st},${yr},${org.id},this.value)">${esc(val)}</textarea></td>`;
+      }
+    }
+    rows+=`<tr>${cells}</tr>`;
+  });
+
+  wrap.innerHTML=`
+    <div class="matrix-wrap">
+      <table class="mtbl">
+        <thead>
+          <tr>${colHeaders}</tr>
+          <tr>${yearRow}</tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function updateMatrix(st,yr,orgId,val){
+  if(!S.matrix[st])S.matrix[st]={};
+  if(!S.matrix[st][yr])S.matrix[st][yr]={};
+  S.matrix[st][yr][orgId]=val;
+}
+
+/* ===== STEP 4 → STEP 5 ===== */
+function toStep5(){
+  syncMatrix();
+  renderFinalOutput();
+  goStep(5);
+}
+
+function syncMatrix(){
+  const tbs=document.querySelectorAll('#matrix-wrap textarea');
+  // already synced via onchange
+}
+
+function renderFinalOutput(){
+  const wrap=$('final-output');
+  // 1. Org chart
+  const mainOrg=S.orgs.find(o=>o.cls==='main-org');
+  const subOrgs=S.orgs.filter(o=>o.cls==='sub-org');
+
+  const subBoxes=subOrgs.map(o=>`
+    <div class="oc-sub-box">
+      ${o.role}<br>
+      <small>${o.type}</small>
+    </div>`).join('');
+
+  // 2. Tech content per org
+  const techBlocks=S.orgs.map(org=>{
+    const items=S.techContent[org.id]||[];
+    return `
+    <div class="rs-org ${org.cls}">
+      <div class="rs-org-hdr">
+        <span>${org.role}</span>
+        <span style="font-weight:400;font-size:.8rem">${org.type}</span>
+      </div>
+      <div class="rs-org-body">
+        <ul>${items.map(it=>`<li>${esc(it)}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+  }).join('');
+
+  // 3. Stage/year matrix summary
+  let stageBlocks='';
+  for(let st=0;st<S.stages;st++){
+    const yrs=S.stageYears[st]||2;
+    let yearRows='';
+    for(let yr=0;yr<yrs;yr++){
+      const cells=S.orgs.map(org=>{
+        const val=(S.matrix[st]&&S.matrix[st][yr]&&S.matrix[st][yr][org.id])||'';
+        return `<td style="padding:.4rem .6rem;border:1px solid #e2e8f0;vertical-align:top;font-size:.78rem;min-width:130px;white-space:pre-wrap">${esc(val)}</td>`;
+      }).join('');
+      yearRows+=`<tr><td style="padding:.4rem .7rem;border:1px solid #e2e8f0;font-weight:700;color:var(--accent);white-space:nowrap;font-size:.82rem;background:#f5f3ff">${yr+1}년차</td>${cells}</tr>`;
+    }
+    stageBlocks+=`
+    <div style="margin-bottom:1rem">
+      <div style="font-weight:800;color:var(--primary);background:#eff6ff;padding:.45rem .8rem;border-radius:6px;margin-bottom:.4rem;font-size:.9rem">
+        ${st+1}단계 (${yrs}년)
+      </div>
+      <div style="overflow-x:auto">
+        <table style="border-collapse:collapse;width:100%;min-width:500px">
+          <thead>
+            <tr>
+              <th style="background:var(--primary);color:#fff;padding:.45rem .7rem;border:1px solid #1e3a8a;font-size:.8rem">연차</th>
+              ${S.orgs.map(o=>`<th style="background:${o.cls==='main-org'?'var(--primary)':'var(--accent)'};color:#fff;padding:.45rem .7rem;border:1px solid #1e3a8a;font-size:.78rem;min-width:130px">${o.role}<br><span style="font-weight:400;font-size:.7rem">${o.type}</span></th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>${yearRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  // 4. Total period label
+  const totalYears=S.stageYears.reduce((a,b)=>a+b,0);
+  const periodLabel=S.totalPeriod||`총 ${totalYears}년 (${S.stages}단계)`;
+
+  wrap.innerHTML=`
+  <div class="card final-wrap" id="print-area">
+    <div class="print-header">
+      <h2>📋 국책과제 연구개발 추진체계</h2>
+      <p style="font-size:1rem;font-weight:700;color:var(--text);margin:.4rem 0">${esc(S.projectName)}</p>
+      <p>연구개발기간: ${esc(periodLabel)}&nbsp;|&nbsp;참여기관 수: ${S.orgs.length}개</p>
+      ${S.technologies.length?`<div style="margin-top:.6rem">${S.technologies.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}
+    </div>
+
+    <div class="rs-title">1. 추진체계 (연구기관 구성)</div>
+    <div class="org-chart-wrap">
+      <div class="oc-row">
+        <div class="oc-main-box">
+          🏢 ${esc(mainOrg?mainOrg.role:'주관연구개발기관')}<br>
+          <span style="font-weight:400;font-size:.8rem;opacity:.9">${esc(mainOrg?mainOrg.type:'')}</span><br>
+          <span style="font-weight:400;font-size:.75rem;opacity:.8">${esc(mainOrg?mainOrg.desc:'')}</span>
+        </div>
+        ${subOrgs.length?`<div class="oc-arrow"></div><div class="oc-subs">${subBoxes}</div>`:''}
+      </div>
+    </div>
+
+    <div class="rs-title">2. 기관별 기술개발내용</div>
+    ${techBlocks}
+
+    <div class="rs-title">3. 단계·연차별 기술개발 추진 계획</div>
+    ${stageBlocks}
+  </div>`;
+}
+
+/* ===== FILE UPLOAD ===== */
+document.getElementById('file-input').addEventListener('change',function(){
+  if(this.files[0])handleFile(this.files[0]);
+});
+const ua=$('upload-area');
+ua.addEventListener('dragover',e=>{e.preventDefault();ua.classList.add('dragover')});
+ua.addEventListener('dragleave',()=>ua.classList.remove('dragover'));
+ua.addEventListener('drop',e=>{e.preventDefault();ua.classList.remove('dragover');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+
+function handleFile(file){
+  $('file-badge-wrap').innerHTML=`<div class="file-badge">📎 ${esc(file.name)} (${(file.size/1024).toFixed(1)}KB)</div>`;
+  if(file.type==='text/plain'){
+    const r=new FileReader();
+    r.onload=e=>{$('rfp-text').value=e.target.result.slice(0,2000);toast('✅ 파일 내용이 로드되었습니다');};
+    r.readAsText(file,'utf-8');
+  } else {
+    $('rfp-text').placeholder=`'${file.name}' 파일이 업로드되었습니다. 주요 내용을 직접 입력해주세요.`;
+    toast('📎 파일이 등록되었습니다 (텍스트 파일만 자동 추출됩니다)');
+  }
+}
+
+/* ===== TECH CHIPS ===== */
+$('tech-input').addEventListener('input',function(){
+  const chips=this.value.split(/[,\n，、]/).map(t=>t.trim()).filter(Boolean);
+  $('tech-chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('');
+});
+
+/* ===== SAVE HTML ===== */
+function saveHTML(){
+  const area=$('print-area');
+  if(!area){toast('⚠️ 먼저 결과물을 생성해주세요');return;}
+  const style=`<style>
+    body{font-family:'Malgun Gothic',sans-serif;margin:2rem;color:#1e293b}
+    .print-header{text-align:center;padding:1.5rem;border-bottom:3px solid #1e40af;margin-bottom:1rem}
+    .print-header h2{font-size:1.3rem;font-weight:900;color:#1e40af;margin-bottom:.3rem}
+    .rs-title{font-size:1rem;font-weight:800;color:#1e40af;margin:1.2rem 0 .6rem;padding:.4rem .8rem;background:#eff6ff;border-radius:6px;border-left:4px solid #1e40af}
+    .rs-org{border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:.6rem;overflow:hidden}
+    .rs-org-hdr{padding:.55rem 1rem;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:.6rem}
+    .main-org .rs-org-hdr{background:#1e40af;color:#fff}
+    .sub-org .rs-org-hdr{background:#7c3aed;color:#fff}
+    .rs-org-body{padding:.65rem 1rem;font-size:.83rem}
+    .rs-org-body li{margin-left:1.2rem;margin-bottom:.25rem;line-height:1.5}
+    .org-chart-wrap{padding:1.5rem;background:#f8faff;border-radius:10px;border:1.5px solid #e2e8f0;margin-bottom:1rem;text-align:center}
+    .oc-main-box{display:inline-block;background:#1e40af;color:#fff;padding:.8rem 2rem;border-radius:8px;font-weight:800;font-size:.9rem;margin-bottom:.5rem}
+    .oc-subs{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
+    .oc-sub-box{background:#fff;border:2px solid #7c3aed;padding:.65rem 1.1rem;border-radius:8px;font-weight:700;font-size:.82rem;text-align:center;min-width:140px;color:#7c3aed}
+    .chip{display:inline-block;background:#eff6ff;color:#1e40af;padding:.18rem .55rem;border-radius:20px;font-size:.72rem;margin:.1rem;border:1px solid #bfdbfe}
+    table{border-collapse:collapse;width:100%}
+    th{background:#1e40af;color:#fff;padding:.45rem .7rem;font-size:.8rem}
+    td{padding:.4rem .6rem;border:1px solid #e2e8f0;font-size:.78rem;vertical-align:top}
+  </style>`;
+  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(S.projectName)} - 추진체계</title>${style}</head><body>${area.outerHTML}</body></html>`;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`${S.projectName||'국책과제'}_추진체계.html`;
+  a.click();
+  toast('✅ HTML 파일로 저장되었습니다');
+}
+
+/* ===== HTML ESCAPE ===== */
+function esc(s){
+  if(!s)return'';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ===== INIT ===== */
+renderStepIndicator();
+renderYearInputs();
+</script>
+</body>
+</html>
