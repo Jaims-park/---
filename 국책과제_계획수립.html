@@ -5,184 +5,614 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>국책과제 연구개발 계획 수립 시스템</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+
 :root {
-  --primary:#1e40af;--primary-l:#3b82f6;--accent:#7c3aed;
-  --green:#059669;--orange:#d97706;--red:#dc2626;
-  --bg:#f0f4ff;--card:#fff;--border:#e2e8f0;
-  --text:#1e293b;--muted:#64748b;
+  --p1:#4f46e5;--p2:#7c3aed;--p3:#6366f1;
+  --b1:#3b82f6;--b2:#1d4ed8;
+  --g1:#10b981;--g2:#059669;
+  --o1:#f59e0b;--o2:#d97706;
+  --r1:#ef4444;--r2:#dc2626;
+  --bg:#f1f5f9;--surface:#fff;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --text:#0f172a;--text2:#334155;--muted:#64748b;--subtle:#94a3b8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow:0 4px 16px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.06);
+  --radius:16px;--radius-sm:10px;--radius-xs:8px;
+  --grad-main:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+  --grad-blue:linear-gradient(135deg,#3b82f6 0%,#6366f1 100%);
+  --grad-success:linear-gradient(135deg,#10b981 0%,#059669 100%);
+  --grad-warn:linear-gradient(135deg,#f59e0b 0%,#ef4444 100%);
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Malgun Gothic','Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.hdr{background:linear-gradient(135deg,#1e40af,#7c3aed);color:#fff;padding:1.25rem 2rem;display:flex;align-items:center;gap:1rem}
-.hdr h1{font-size:1.3rem;font-weight:800}
-.hdr p{font-size:.8rem;opacity:.85;margin-top:.2rem}
-.steps{display:flex;align-items:center;justify-content:center;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;gap:0;flex-wrap:nowrap}
-.si{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
-.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;border:2px solid var(--border);background:#fff;color:var(--muted);transition:all .3s;flex-shrink:0}
-.si.active .sc{background:var(--primary);border-color:var(--primary);color:#fff}
-.si.done .sc{background:var(--green);border-color:var(--green);color:#fff}
-.sl{font-size:.7rem;color:var(--muted);white-space:nowrap}
-.si.active .sl{color:var(--primary);font-weight:700}
-.si.done .sl{color:var(--green)}
-.scon{width:30px;height:2px;background:var(--border);flex-shrink:0}
-.scon.done{background:var(--green)}
-.main{max-width:920px;margin:1.5rem auto;padding:0 1rem}
-.sec{display:none}.sec.active{display:block}
-.card{background:#fff;border-radius:12px;padding:1.4rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,.08);border:1px solid var(--border)}
-.ct{font-size:.95rem;font-weight:800;color:var(--primary);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid var(--bg);display:flex;align-items:center;gap:.5rem}
-label{display:block;font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:.35rem}
-input[type=text],input[type=number],textarea,select{width:100%;padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;color:var(--text);background:#fff;transition:border-color .2s;font-family:inherit}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary-l);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR','Malgun Gothic','Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── HEADER ── */
+.hdr{
+  background:var(--grad-main);
+  padding:0;overflow:hidden;position:relative;
+}
+.hdr::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.hdr-inner{position:relative;z-index:1;padding:2rem 2.5rem;display:flex;align-items:center;gap:1.25rem}
+.hdr-icon{width:52px;height:52px;background:rgba(255,255,255,.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2);flex-shrink:0}
+.hdr-text h1{font-size:1.4rem;font-weight:900;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.hdr-text p{font-size:.82rem;color:rgba(255,255,255,.75);margin-top:.3rem;font-weight:400}
+.hdr-badge{margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:.4rem 1rem;border-radius:20px;font-size:.75rem;font-weight:700;white-space:nowrap;backdrop-filter:blur(4px)}
+
+/* ── STEP INDICATOR ── */
+.steps-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.steps{display:flex;align-items:center;justify-content:center;padding:.9rem 0;gap:0;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.si{display:flex;align-items:center;gap:.5rem;flex-shrink:0;cursor:default}
+.sc{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:800;
+  border:2.5px solid var(--border2);
+  background:var(--surface);color:var(--muted);
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  flex-shrink:0;position:relative;
+}
+.si.active .sc{background:var(--grad-main);border-color:transparent;color:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.2)}
+.si.done .sc{background:var(--grad-success);border-color:transparent;color:#fff}
+.sl{font-size:.72rem;color:var(--muted);white-space:nowrap;font-weight:500;transition:color .3s}
+.si.active .sl{color:var(--p1);font-weight:800}
+.si.done .sl{color:var(--g2)}
+.scon{flex-shrink:0;width:40px;height:2px;background:var(--border);position:relative;overflow:hidden}
+.scon::after{content:'';position:absolute;left:0;top:0;width:0;height:100%;background:var(--grad-success);transition:width .5s ease}
+.scon.done::after{width:100%}
+
+/* ── MAIN CONTAINER ── */
+.main{max-width:960px;margin:2rem auto;padding:0 1.25rem}
+.sec{display:none;animation:fadeUp .4s ease}
+.sec.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARD ── */
+.card{
+  background:var(--surface);border-radius:var(--radius);
+  padding:1.75rem;margin-bottom:1rem;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+}
+.card-hero{
+  background:linear-gradient(135deg,#f8faff 0%,#f3f0ff 100%);
+  border:1px solid #e0d9f7;
+}
+
+/* ── CARD TITLE ── */
+.ct{
+  display:flex;align-items:center;gap:.65rem;
+  margin-bottom:1.5rem;
+  font-size:.92rem;font-weight:800;color:var(--text);
+}
+.ct-icon{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--grad-main);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.ct-step{
+  font-size:.68rem;font-weight:700;
+  color:var(--p1);background:#ede9fe;
+  padding:.15rem .55rem;border-radius:20px;
+  margin-left:auto;
+}
+
+/* ── FORM ── */
+.fg{margin-bottom:1.1rem}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--text2);margin-bottom:.4rem;letter-spacing:-.01em}
+.req{color:var(--r1);margin-left:.2rem}
+input[type=text],input[type=number],textarea,select{
+  width:100%;padding:.65rem .9rem;
+  border:1.5px solid var(--border);border-radius:var(--radius-xs);
+  font-size:.88rem;color:var(--text);background:var(--surface);
+  transition:all .2s;font-family:inherit;line-height:1.5;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--p1);
+  box-shadow:0 0 0 3px rgba(79,70,229,.12);
+}
 textarea{resize:vertical;min-height:90px}
-.fg{margin-bottom:.9rem}
-.upload-area{border:2px dashed var(--border);border-radius:12px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);position:relative}
-.upload-area:hover,.upload-area.dragover{border-color:var(--primary-l);background:#eff6ff}
-.upload-icon{font-size:2.5rem;margin-bottom:.6rem}
-.upload-area p{color:var(--muted);font-size:.88rem}
-.upload-area strong{color:var(--primary)}
-#file-input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.file-badge{display:inline-flex;align-items:center;gap:.5rem;background:#eff6ff;color:var(--primary);padding:.4rem .9rem;border-radius:20px;font-size:.82rem;font-weight:600;margin-top:.75rem}
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.4rem;border-radius:8px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;font-family:inherit}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-primary:hover{background:#1e3a8a;box-shadow:0 4px 12px rgba(30,64,175,.3);transform:translateY(-1px)}
-.btn-secondary{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
-.btn-secondary:hover{background:#eff6ff}
-.btn-success{background:var(--green);color:#fff}
-.btn-success:hover{background:#047857}
-.btn-warn{background:var(--orange);color:#fff}
-.btn-warn:hover{background:#b45309}
-.btn-sm{padding:.35rem .8rem;font-size:.78rem}
-.btn-icon{padding:.35rem .6rem;font-size:.85rem}
-.bg{display:flex;gap:.6rem;margin-top:1.25rem;justify-content:flex-end;flex-wrap:wrap}
-.org-list{display:flex;flex-direction:column;gap:.7rem}
-.oc{border:1.5px solid var(--border);border-radius:10px;padding:1rem;background:#fff;position:relative}
-.oc.main-org{border-color:var(--primary);background:#f0f5ff}
-.oc.sub-org{border-color:var(--accent);background:#faf5ff}
-.role-badge{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:800;margin-bottom:.7rem}
-.main-org .role-badge{background:var(--primary);color:#fff}
-.sub-org .role-badge{background:var(--accent);color:#fff}
-.org-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.5rem}
-.rm-btn{position:absolute;top:.7rem;right:.7rem;background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;padding:.2rem .4rem;border-radius:4px;transition:background .2s;line-height:1}
-.rm-btn:hover{background:#fee2e2}
-.add-org-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.8rem;border:2px dashed var(--border);border-radius:10px;background:none;cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:600;transition:all .2s;font-family:inherit}
-.add-org-btn:hover{border-color:var(--primary-l);color:var(--primary);background:#eff6ff}
-.tc-card{border:1.5px solid var(--border);border-radius:10px;margin-bottom:.75rem;overflow:hidden}
-.tc-header{padding:.7rem 1rem;display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:.9rem}
-.main-org .tc-header{background:var(--primary);color:#fff}
-.sub-org .tc-header{background:var(--accent);color:#fff}
-.tc-body{padding:.75rem 1rem}
-.tc-item{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--bg)}
-.tc-item:last-child{border-bottom:none}
-.bullet{color:var(--primary-l);font-weight:900;flex-shrink:0}
-.sub-org .bullet{color:var(--accent)}
-.tc-item input{border:none;border-bottom:1px dashed transparent;border-radius:0;padding:.15rem .3rem;font-size:.85rem;background:transparent;transition:border-color .2s}
-.tc-item input:focus{border-bottom-color:var(--primary-l);background:#f8fbff;box-shadow:none}
-.add-item-btn{display:flex;align-items:center;gap:.3rem;background:none;border:none;color:var(--primary-l);cursor:pointer;font-size:.8rem;font-weight:600;padding:.3rem 0;font-family:inherit;margin-top:.3rem}
-.add-item-btn:hover{color:var(--primary)}
-.period-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
-.stage-years{display:flex;flex-direction:column;gap:.5rem}
-.sy-row{display:flex;align-items:center;gap:.75rem;font-size:.88rem}
-.sy-row label{margin-bottom:0;white-space:nowrap;min-width:70px}
-.sy-row input{width:80px}
-.matrix-wrap{overflow-x:auto}
+input[type=text]:hover,input[type=number]:hover,textarea:hover,select:hover{border-color:var(--border2)}
+
+/* ── UPLOAD AREA ── */
+.upload-area{
+  border:2px dashed var(--border2);border-radius:var(--radius);
+  padding:2.5rem 2rem;text-align:center;cursor:pointer;
+  transition:all .25s;background:linear-gradient(135deg,#fafbff,#f5f0ff);
+  position:relative;overflow:hidden;
+}
+.upload-area::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(79,70,229,.04),rgba(124,58,237,.04));
+  opacity:0;transition:opacity .25s;
+}
+.upload-area:hover,.upload-area.dragover{border-color:var(--p1);border-style:solid}
+.upload-area:hover::before,.upload-area.dragover::before{opacity:1}
+.upload-icon{font-size:2.8rem;margin-bottom:.75rem;display:block}
+.upload-area p{color:var(--muted);font-size:.88rem;line-height:1.6}
+.upload-area strong{color:var(--p1);font-weight:700}
+#file-input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1}
+.file-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:linear-gradient(135deg,#ede9fe,#e0e7ff);
+  color:var(--p1);padding:.4rem .9rem;border-radius:20px;
+  font-size:.8rem;font-weight:700;margin-top:.9rem;border:1px solid #c4b5fd;
+}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;
+  padding:.65rem 1.5rem;border-radius:var(--radius-xs);
+  font-size:.88rem;font-weight:700;cursor:pointer;border:none;
+  transition:all .2s cubic-bezier(.4,0,.2,1);font-family:inherit;
+  letter-spacing:-.01em;line-height:1;white-space:nowrap;
+}
+.btn-primary{
+  background:var(--grad-main);color:#fff;
+  box-shadow:0 2px 8px rgba(79,70,229,.35);
+}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(79,70,229,.45);transform:translateY(-2px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{
+  background:var(--surface);color:var(--p1);
+  border:1.5px solid var(--p1);
+}
+.btn-secondary:hover{background:#ede9fe;box-shadow:0 2px 8px rgba(79,70,229,.15)}
+.btn-success{background:var(--grad-success);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.35)}
+.btn-success:hover{box-shadow:0 6px 20px rgba(16,185,129,.4);transform:translateY(-2px)}
+.btn-warn{background:var(--grad-warn);color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.35)}
+.btn-warn:hover{box-shadow:0 6px 20px rgba(245,158,11,.4);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text2)}
+.btn-sm{padding:.4rem .9rem;font-size:.78rem;border-radius:6px}
+.btn-icon{padding:.4rem .55rem;font-size:.85rem;border-radius:6px}
+.bg{display:flex;gap:.6rem;margin-top:1.5rem;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+
+/* ── INFO BOX ── */
+.info-box{
+  background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+  border:1px solid #c4b5fd;border-radius:var(--radius-sm);
+  padding:.85rem 1.1rem;font-size:.83rem;color:var(--p1);
+  margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:.6rem;
+  font-weight:500;
+}
+.info-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
+
+/* ── CHIPS ── */
+.chip{
+  display:inline-block;
+  padding:.22rem .65rem;border-radius:20px;font-size:.73rem;
+  margin:.15rem;font-weight:600;
+}
+.chip-blue{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+.chip-purple{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+
+/* ── GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem}
+
+/* ── MINI LABEL ── */
+.mini-label{font-size:.7rem;color:var(--subtle);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+
+/* ─────────────────────────────────────
+   STEP 2 — ORG CARDS
+───────────────────────────────────── */
+.org-list{display:flex;flex-direction:column;gap:.85rem}
+.oc{
+  border-radius:var(--radius-sm);padding:1.1rem 1.25rem 1rem;
+  background:var(--surface);position:relative;
+  box-shadow:var(--shadow-sm);
+  border:1.5px solid var(--border);
+  transition:box-shadow .2s;
+}
+.oc:hover{box-shadow:var(--shadow)}
+.oc.main-org{
+  border-color:#a5b4fc;
+  background:linear-gradient(135deg,#f5f3ff 0%,#eff6ff 100%);
+  border-left:4px solid var(--p1);
+}
+.oc.sub-org{
+  border-color:#ddd6fe;
+  background:linear-gradient(135deg,#faf5ff 0%,#f5f3ff 100%);
+  border-left:4px solid var(--p2);
+}
+.role-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.3rem .8rem;border-radius:20px;font-size:.73rem;font-weight:800;
+  margin-bottom:.85rem;letter-spacing:-.01em;
+}
+.main-org .role-badge{background:var(--grad-main);color:#fff;box-shadow:0 2px 8px rgba(79,70,229,.3)}
+.sub-org .role-badge{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 2px 8px rgba(124,58,237,.3)}
+.org-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.rm-btn{
+  position:absolute;top:.8rem;right:.8rem;
+  background:none;border:none;color:var(--subtle);
+  cursor:pointer;font-size:1rem;padding:.3rem .4rem;
+  border-radius:6px;transition:all .2s;line-height:1;
+}
+.rm-btn:hover{background:#fee2e2;color:var(--r1)}
+.add-org-btn{
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  width:100%;padding:.9rem;margin-top:.75rem;
+  border:2px dashed var(--border2);border-radius:var(--radius-sm);
+  background:transparent;cursor:pointer;color:var(--muted);
+  font-size:.88rem;font-weight:600;transition:all .2s;font-family:inherit;
+}
+.add-org-btn:hover{border-color:var(--p1);color:var(--p1);background:#f5f3ff}
+
+/* ─────────────────────────────────────
+   STEP 3 — TECH CONTENT CARDS
+───────────────────────────────────── */
+.tc-card{
+  border-radius:var(--radius-sm);margin-bottom:.85rem;
+  overflow:hidden;box-shadow:var(--shadow-sm);
+  border:1px solid var(--border);transition:box-shadow .2s;
+}
+.tc-card:hover{box-shadow:var(--shadow)}
+.tc-header{
+  padding:.8rem 1.1rem;display:flex;align-items:center;gap:.75rem;
+  font-weight:700;font-size:.88rem;position:relative;
+}
+.main-org .tc-header{background:var(--grad-main);color:#fff}
+.sub-org .tc-header{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.tc-header .org-num{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:800;flex-shrink:0;
+}
+.tc-header .org-type-tag{
+  margin-left:auto;background:rgba(255,255,255,.2);
+  font-size:.72rem;font-weight:600;padding:.15rem .5rem;border-radius:12px;
+}
+.tc-body{padding:.85rem 1.1rem;background:#fff}
+.tc-item{
+  display:flex;align-items:center;gap:.55rem;
+  padding:.35rem 0;border-bottom:1px dashed var(--border);
+}
+.tc-item:last-of-type{border-bottom:none}
+.bullet{
+  width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:0;
+}
+.main-org .bullet{background:var(--p1)}
+.sub-org .bullet{background:var(--p2)}
+.tc-item input{
+  border:none;border-radius:0;padding:.15rem .3rem;
+  font-size:.86rem;background:transparent;transition:background .2s;
+  border-bottom:1.5px solid transparent;flex:1;color:var(--text);
+}
+.tc-item input:focus{
+  border-bottom-color:var(--p1);background:#f8f7ff;
+  box-shadow:none;outline:none;border-radius:4px 4px 0 0;
+}
+.tc-del-btn{
+  background:none;border:none;cursor:pointer;
+  color:var(--subtle);padding:.2rem .3rem;border-radius:4px;
+  transition:all .15s;font-size:.85rem;line-height:1;
+}
+.tc-del-btn:hover{background:#fee2e2;color:var(--r1)}
+.add-item-btn{
+  display:flex;align-items:center;gap:.35rem;
+  background:none;border:1.5px dashed var(--border);
+  color:var(--muted);cursor:pointer;font-size:.8rem;
+  font-weight:600;padding:.4rem .75rem;margin-top:.6rem;
+  border-radius:6px;transition:all .2s;font-family:inherit;
+}
+.add-item-btn:hover{border-color:var(--p1);color:var(--p1);background:#f5f3ff}
+
+/* ─────────────────────────────────────
+   STEP 4 — PERIOD + MATRIX
+───────────────────────────────────── */
+.period-card{
+  background:linear-gradient(135deg,#faf5ff,#eff6ff);
+  border:1.5px solid #ddd6fe;border-radius:var(--radius-sm);
+  padding:1.1rem 1.25rem;margin-bottom:1rem;
+}
+.stage-years{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+.sy-row{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:#fff;border:1.5px solid var(--border);
+  border-radius:8px;padding:.5rem .85rem;font-size:.85rem;
+}
+.sy-row label{margin-bottom:0;white-space:nowrap;font-size:.82rem;color:var(--muted)}
+.sy-row input{width:60px;border:none;border-bottom:2px solid var(--border);border-radius:0;padding:.1rem .3rem;font-size:.9rem;font-weight:700;color:var(--p1);background:transparent}
+.sy-row input:focus{border-bottom-color:var(--p1);outline:none;box-shadow:none}
+.sy-row span{color:var(--muted);font-size:.8rem}
+.gen-btn-wrap{margin:1rem 0}
+.matrix-outer{overflow-x:auto;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);border:1px solid var(--border)}
 .mtbl{width:100%;border-collapse:collapse;font-size:.79rem;min-width:600px}
-.mtbl th{background:var(--primary);color:#fff;padding:.55rem .7rem;text-align:center;white-space:nowrap;border:1px solid #1e3a8a}
-.mtbl th.sub-th{background:var(--accent)}
-.mtbl td{padding:.45rem .6rem;border:1px solid var(--border);vertical-align:top}
-.mtbl tr:nth-child(even) td{background:#f8faff}
-.mtbl td.org-cell{background:#f0f5ff;font-weight:700;font-size:.78rem;white-space:nowrap;text-align:center}
-.mtbl td.org-cell.sub{background:#faf5ff}
-.mtbl textarea{min-height:60px;font-size:.78rem;border-radius:6px}
-.stage-header{background:#e0e7ff!important;font-weight:800;color:var(--primary)!important;text-align:center}
-.year-header{background:#ede9fe!important;font-weight:700;color:var(--accent)!important}
+.mtbl th{
+  padding:.6rem .8rem;text-align:center;white-space:nowrap;
+  font-size:.76rem;font-weight:700;letter-spacing:-.01em;
+}
+.mtbl th.th-org{background:var(--text);color:#fff;min-width:100px}
+.mtbl th.th-stage{background:var(--grad-main);color:#fff}
+.mtbl th.th-year{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.mtbl td{padding:.5rem .6rem;border:1px solid var(--border);vertical-align:top}
+.mtbl tbody tr:hover td{background:#faf9ff}
+.mtbl td.org-cell{
+  background:linear-gradient(135deg,#f5f3ff,#eff6ff);
+  font-weight:700;font-size:.76rem;text-align:center;
+  white-space:nowrap;color:var(--p1);
+}
+.mtbl td.org-cell.sub-cell{
+  background:linear-gradient(135deg,#faf5ff,#f5f3ff);
+  color:var(--p2);
+}
+.mtbl td small{display:block;font-size:.68rem;color:var(--muted);font-weight:400;margin-top:.15rem}
+.mtbl textarea{
+  min-height:65px;font-size:.78rem;border-radius:6px;
+  background:#fafbff;border-color:var(--border);
+  line-height:1.6;
+}
+.mtbl textarea:focus{border-color:var(--p1);background:#fff}
 
-/* Final output */
-.final-wrap{background:#fff}
-.print-header{text-align:center;padding:1.5rem;border-bottom:3px solid var(--primary);margin-bottom:1rem}
-.print-header h2{font-size:1.3rem;font-weight:900;color:var(--primary);margin-bottom:.3rem}
-.print-header p{font-size:.85rem;color:var(--muted)}
-.org-chart-wrap{padding:1.5rem;background:#f8faff;border-radius:10px;border:1.5px solid var(--border);margin-bottom:1rem}
-.oc-row{display:flex;flex-direction:column;align-items:center;gap:0}
-.oc-main-box{background:var(--primary);color:#fff;padding:.8rem 2rem;border-radius:8px;font-weight:800;font-size:.9rem;text-align:center;min-width:200px;box-shadow:0 3px 10px rgba(30,64,175,.3)}
-.oc-arrow{display:flex;flex-direction:column;align-items:center;height:36px;position:relative}
-.oc-arrow::before{content:'';width:2px;height:28px;background:var(--primary);display:block}
-.oc-arrow::after{content:'▼';color:var(--primary);font-size:.65rem;margin-top:-3px}
-.oc-subs{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:4px}
-.oc-sub-box{background:#fff;border:2px solid var(--accent);padding:.65rem 1.1rem;border-radius:8px;font-weight:700;font-size:.82rem;text-align:center;min-width:140px;color:var(--accent)}
-.oc-sub-box small{display:block;font-size:.72rem;color:var(--muted);font-weight:400;margin-top:.2rem}
-.result-section{margin-bottom:1.5rem}
-.rs-title{font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:.6rem;padding:.4rem .8rem;background:#eff6ff;border-radius:6px;border-left:4px solid var(--primary)}
-.rs-org{border:1.5px solid var(--border);border-radius:8px;margin-bottom:.6rem;overflow:hidden}
-.rs-org-hdr{padding:.55rem 1rem;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:.6rem}
-.main-org .rs-org-hdr{background:var(--primary);color:#fff}
-.sub-org .rs-org-hdr{background:var(--accent);color:#fff}
-.rs-org-body{padding:.65rem 1rem;font-size:.83rem}
-.rs-org-body li{margin-left:1.2rem;margin-bottom:.25rem;line-height:1.5}
+/* ─────────────────────────────────────
+   STEP 5 — FINAL OUTPUT
+───────────────────────────────────── */
+.final-toolbar{
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+  padding:1rem 1.5rem;background:var(--surface);
+  border-radius:var(--radius);margin-bottom:1rem;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+}
+.final-toolbar-title{font-weight:800;font-size:.92rem;color:var(--text);flex:1}
 
-/* Loading */
-.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:1rem}
+#print-area{font-size:.88rem}
+.doc-header{
+  background:var(--grad-main);border-radius:var(--radius);
+  padding:2rem 2.5rem;margin-bottom:1.5rem;
+  position:relative;overflow:hidden;
+}
+.doc-header::before{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,.06);
+}
+.doc-header::after{
+  content:'';position:absolute;right:20px;bottom:-20px;
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.doc-header-label{
+  font-size:.72rem;font-weight:700;color:rgba(255,255,255,.7);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;
+}
+.doc-header h2{font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:.4rem;line-height:1.25;letter-spacing:-.02em}
+.doc-header .doc-meta{font-size:.82rem;color:rgba(255,255,255,.8);margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.doc-meta-item{
+  display:inline-flex;align-items:center;gap:.3rem;
+  background:rgba(255,255,255,.15);
+  padding:.25rem .7rem;border-radius:20px;
+  backdrop-filter:blur(4px);
+}
+.doc-chips{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.3rem}
+.doc-chip{
+  background:rgba(255,255,255,.2);color:#fff;
+  padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:600;
+  border:1px solid rgba(255,255,255,.3);
+}
+
+.rs-title{
+  font-size:.9rem;font-weight:800;color:var(--text);
+  margin:1.5rem 0 .75rem;padding:.5rem .9rem;
+  background:linear-gradient(135deg,#f5f3ff,#eff6ff);
+  border-radius:8px;border-left:4px solid var(--p1);
+  display:flex;align-items:center;gap:.5rem;
+}
+.rs-title-num{
+  width:22px;height:22px;background:var(--grad-main);
+  color:#fff;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0;
+}
+
+/* org chart */
+.org-chart-wrap{
+  padding:2rem;background:linear-gradient(135deg,#f8faff,#f3f0ff);
+  border-radius:var(--radius-sm);border:1.5px solid #ddd6fe;
+  margin-bottom:1rem;
+}
+.oc-row{display:flex;flex-direction:column;align-items:center}
+.oc-main-box{
+  background:var(--grad-main);color:#fff;
+  padding:.9rem 2.5rem;border-radius:12px;
+  font-weight:800;font-size:.92rem;text-align:center;
+  min-width:220px;box-shadow:0 6px 24px rgba(79,70,229,.4);
+  position:relative;
+}
+.oc-main-box .oc-role{font-size:.72rem;opacity:.8;font-weight:500;margin-bottom:.15rem}
+.oc-main-box .oc-type{font-size:.8rem;opacity:.85;margin-top:.15rem;font-weight:500}
+.oc-main-box .oc-desc{font-size:.73rem;opacity:.7;margin-top:.1rem}
+.oc-connector{display:flex;flex-direction:column;align-items:center;padding:.3rem 0}
+.oc-connector-line{width:2px;height:32px;background:linear-gradient(to bottom,var(--p1),var(--p2))}
+.oc-connector-arrow{color:var(--p2);font-size:.65rem;line-height:1;margin-top:-3px}
+.oc-subs{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.oc-sub-box{
+  background:var(--surface);
+  border:2.5px solid var(--p2);padding:.75rem 1.25rem;
+  border-radius:10px;font-weight:700;font-size:.82rem;
+  text-align:center;min-width:155px;
+  box-shadow:0 4px 16px rgba(124,58,237,.15);
+  position:relative;overflow:hidden;
+}
+.oc-sub-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.oc-sub-box .oc-role{font-size:.68rem;color:var(--p2);font-weight:700;margin-bottom:.2rem;text-transform:uppercase;letter-spacing:.03em}
+.oc-sub-box .oc-type{font-size:.82rem;color:var(--text);font-weight:700}
+.oc-sub-box .oc-desc{font-size:.72rem;color:var(--muted);margin-top:.2rem;font-weight:400}
+
+/* result org blocks */
+.rs-org{
+  border-radius:var(--radius-sm);margin-bottom:.75rem;
+  overflow:hidden;box-shadow:var(--shadow-sm);
+  border:1px solid var(--border);
+}
+.rs-org-hdr{
+  padding:.65rem 1.1rem;font-weight:700;font-size:.88rem;
+  display:flex;align-items:center;gap:.65rem;
+}
+.main-org .rs-org-hdr{background:var(--grad-main);color:#fff}
+.sub-org .rs-org-hdr{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+.rs-org-hdr .hdr-type{font-weight:400;font-size:.78rem;opacity:.85}
+.rs-org-body{padding:.75rem 1.1rem;font-size:.83rem;background:#fff}
+.rs-org-body li{
+  padding:.22rem 0 .22rem 1.1rem;position:relative;
+  border-bottom:1px dashed var(--border);line-height:1.55;color:var(--text2);
+}
+.rs-org-body li:last-child{border-bottom:none}
+.rs-org-body li::before{
+  content:'▸';position:absolute;left:0;
+  color:var(--p1);font-size:.75rem;top:.28rem;
+}
+.sub-org .rs-org-body li::before{color:var(--p2)}
+
+/* stage table in final output */
+.stage-block{margin-bottom:1.25rem}
+.stage-label{
+  font-weight:800;font-size:.88rem;color:var(--p1);
+  background:linear-gradient(135deg,#ede9fe,#dbeafe);
+  padding:.5rem .9rem;border-radius:8px;margin-bottom:.5rem;
+  display:flex;align-items:center;gap:.5rem;
+  border:1px solid #c4b5fd;
+}
+.stage-tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.stbl{border-collapse:collapse;width:100%;min-width:500px;font-size:.79rem}
+.stbl th{padding:.55rem .75rem;font-size:.76rem;font-weight:700;text-align:center;border:1px solid rgba(255,255,255,.2)}
+.stbl th.th-yr{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;white-space:nowrap}
+.stbl th.th-main{background:var(--grad-main);color:#fff}
+.stbl th.th-sub{background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff}
+.stbl td{padding:.5rem .7rem;border:1px solid var(--border);vertical-align:top;line-height:1.6;white-space:pre-wrap;font-size:.78rem;color:var(--text2)}
+.stbl td.td-yr{background:linear-gradient(135deg,#f5f3ff,#ede9fe);font-weight:700;color:var(--p2);text-align:center;white-space:nowrap;font-size:.8rem}
+.stbl tbody tr:nth-child(even) td:not(.td-yr){background:#fafbff}
+
+/* ── LOADING ── */
+.loading-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(15,23,42,.6);backdrop-filter:blur(6px);
+  z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:1rem;
+}
 .loading-overlay.show{display:flex}
-.spinner{width:40px;height:40px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+.spinner-wrap{
+  background:var(--surface);border-radius:20px;padding:2.5rem 3rem;
+  text-align:center;box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;align-items:center;gap:.85rem;
+}
+.spinner{
+  width:44px;height:44px;
+  border:4px solid var(--border);
+  border-top-color:var(--p1);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading-text{color:var(--primary);font-weight:700;font-size:.95rem}
-.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--text);color:#fff;padding:.7rem 1.4rem;border-radius:8px;font-size:.88rem;z-index:999;transition:transform .3s;box-shadow:0 4px 20px rgba(0,0,0,.2);white-space:nowrap}
+.loading-text{color:var(--text2);font-weight:700;font-size:.92rem}
+.loading-sub{color:var(--muted);font-size:.78rem}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:2rem;left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:var(--text);color:#fff;
+  padding:.7rem 1.4rem;border-radius:10px;font-size:.88rem;
+  z-index:9998;transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 8px 32px rgba(0,0,0,.25);white-space:nowrap;
+  display:flex;align-items:center;gap:.5rem;
+}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:.8rem 1rem;font-size:.83rem;color:var(--primary);margin-bottom:1rem;display:flex;align-items:flex-start;gap:.5rem}
-.chip{display:inline-block;background:#eff6ff;color:var(--primary);padding:.18rem .55rem;border-radius:20px;font-size:.72rem;margin:.1rem;border:1px solid #bfdbfe}
-.chip.accent{background:#f5f3ff;color:var(--accent);border-color:#ddd6fe}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.section-divider{height:1px;background:var(--border);margin:1rem 0}
-.mini-label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
-@media(max-width:640px){.org-grid,.grid2{grid-template-columns:1fr}.sl{display:none}.scon{width:15px}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .hdr-inner{padding:1.25rem 1rem}
+  .hdr-badge{display:none}
+  .org-grid,.grid2{grid-template-columns:1fr}
+  .sl{display:none}
+  .scon{width:16px}
+  .main{margin:1rem auto}
+  .card{padding:1.1rem}
+}
+
+/* ── PRINT ── */
 @media print{
-  .hdr,.steps,.bg,.no-print{display:none!important}
-  .card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
-  body{background:#fff}
+  .hdr,.steps-wrap,.final-toolbar,.no-print{display:none!important}
+  .card{box-shadow:none!important;border:1px solid #ddd!important;page-break-inside:avoid}
+  body{background:#fff!important}
   .sec{display:block!important}
   .sec:not(#section-5){display:none!important}
+  .doc-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rs-org-hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
 <body>
 
+<!-- LOADING -->
 <div id="loading" class="loading-overlay">
-  <div class="spinner"></div>
-  <div class="loading-text" id="loading-text">분석 중...</div>
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">분석 중...</div>
+    <div class="loading-sub">잠시만 기다려주세요</div>
+  </div>
 </div>
 <div id="toast" class="toast"></div>
 
+<!-- HEADER -->
 <div class="hdr">
-  <div>
-    <h1>🏛️ 국책과제 연구개발 계획 수립 시스템</h1>
-    <p>RFP 분석 → 기관 구성 → 기술개발내용 → 연구기간 → 추진체계까지 체계적으로 수립</p>
+  <div class="hdr-inner">
+    <div class="hdr-icon">🏛️</div>
+    <div class="hdr-text">
+      <h1>국책과제 연구개발 계획 수립 시스템</h1>
+      <p>RFP 분석 → 기관 구성 → 기술개발내용 → 연구기간 → 추진체계까지 원스톱으로 수립</p>
+    </div>
+    <div class="hdr-badge">R&amp;D Planning System</div>
   </div>
 </div>
 
-<div class="steps" id="step-indicator"></div>
+<!-- STEP INDICATOR -->
+<div class="steps-wrap">
+  <div class="steps" id="step-indicator"></div>
+</div>
 
+<!-- MAIN -->
 <div class="main">
-  <!-- STEP 1 -->
+
+  <!-- ── STEP 1 ── -->
   <div class="sec active" id="section-1">
-    <div class="card">
-      <div class="ct">📄 STEP 1 — 과제 정보 입력</div>
+    <div class="card card-hero">
+      <div class="ct">
+        <div class="ct-icon">📄</div>
+        <span>과제 정보 입력</span>
+        <div class="ct-step">STEP 1 / 5</div>
+      </div>
+
       <div class="fg">
-        <label>RFP / 공고문 업로드 (선택)</label>
+        <label>RFP / 공고문 업로드 <span style="color:var(--muted);font-weight:500">(선택사항)</span></label>
         <div class="upload-area" id="upload-area">
           <input type="file" id="file-input" accept=".pdf,.txt,.hwp,.docx">
-          <div class="upload-icon">📎</div>
+          <span class="upload-icon">📎</span>
           <p><strong>파일을 여기에 드래그하거나 클릭</strong>하여 업로드</p>
-          <p style="margin-top:.35rem;font-size:.78rem">PDF, TXT, HWP, DOCX 지원</p>
+          <p style="font-size:.78rem;margin-top:.3rem;color:var(--subtle)">PDF, TXT, HWP, DOCX 지원 · TXT 파일은 내용 자동 추출</p>
           <div id="file-badge-wrap"></div>
         </div>
       </div>
+
       <div class="fg">
-        <label>RFP 주요 내용 (직접 입력 / 파일 업로드 시 자동 채움)</label>
+        <label>RFP 주요 내용</label>
         <textarea id="rfp-text" rows="4" placeholder="공고문 또는 RFP의 핵심 내용을 입력하세요...&#10;예) 본 과제는 도심 자율주행 환경에서 레벨4 자율주행 기술 개발을 목표로..."></textarea>
       </div>
-      <div class="section-divider"></div>
+
+      <div class="divider"></div>
+
       <div class="grid2">
         <div class="fg">
-          <label>과제명 <span style="color:red">*</span></label>
+          <label>과제명<span class="req">*</span></label>
           <input type="text" id="project-name" placeholder="예) 도심 환경 자율주행 레벨4 기술 개발">
         </div>
         <div class="fg">
@@ -190,90 +620,118 @@ textarea{resize:vertical;min-height:90px}
           <input type="text" id="total-period" placeholder="예) 5년 (2단계)">
         </div>
       </div>
+
       <div class="fg">
-        <label>주요 개발 기술 <span style="color:red">*</span></label>
+        <label>주요 개발 기술<span class="req">*</span></label>
         <textarea id="tech-input" rows="3" placeholder="개발 기술을 쉼표 또는 줄바꿈으로 구분하여 입력하세요&#10;예) 자율주행, AI 인지, 라이다 센서 융합, V2X 통신, 기능안전"></textarea>
-        <div style="margin-top:.5rem" id="tech-chips"></div>
+        <div style="margin-top:.6rem;min-height:1.5rem" id="tech-chips"></div>
       </div>
+
       <div class="bg">
-        <button class="btn btn-primary" onclick="toStep2()">기관 구성 자동 제안 →</button>
+        <button class="btn btn-primary" onclick="toStep2()">
+          기관 구성 자동 제안
+          <span style="font-size:.95rem">→</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- STEP 2 -->
+  <!-- ── STEP 2 ── -->
   <div class="sec" id="section-2">
     <div class="card">
-      <div class="ct">🏢 STEP 2 — 연구기관 구성</div>
+      <div class="ct">
+        <div class="ct-icon">🏢</div>
+        <span>연구기관 구성</span>
+        <div class="ct-step">STEP 2 / 5</div>
+      </div>
       <div class="info-box">
-        💡 <span>입력한 기술을 분석하여 적합한 기관 구성을 제안했습니다. 기관 역할·유형·설명을 자유롭게 수정하고, 기관을 추가·삭제할 수 있습니다.</span>
+        <span class="info-icon">💡</span>
+        <span>입력한 기술을 분석하여 적합한 기관 구성을 제안했습니다. 기관 역할·유형·설명을 자유롭게 수정하고, 기관을 추가·삭제할 수 있습니다.</span>
       </div>
       <div class="org-list" id="org-list"></div>
-      <button class="add-org-btn" onclick="addOrg()" style="margin-top:.75rem">
-        ＋ 공동연구개발기관 추가
+      <button class="add-org-btn" onclick="addOrg()">
+        ＋ &nbsp;공동연구개발기관 추가
       </button>
       <div class="bg">
-        <button class="btn btn-secondary" onclick="goStep(1)">← 이전</button>
+        <button class="btn btn-ghost" onclick="goStep(1)">← 이전</button>
         <button class="btn btn-primary" onclick="toStep3()">기술개발내용 자동 생성 →</button>
       </div>
     </div>
   </div>
 
-  <!-- STEP 3 -->
+  <!-- ── STEP 3 ── -->
   <div class="sec" id="section-3">
     <div class="card">
-      <div class="ct">🔬 STEP 3 — 기관별 기술개발내용</div>
+      <div class="ct">
+        <div class="ct-icon">🔬</div>
+        <span>기관별 기술개발내용</span>
+        <div class="ct-step">STEP 3 / 5</div>
+      </div>
       <div class="info-box">
-        💡 <span>기관별 기술개발내용을 개조식으로 정리했습니다. 항목을 직접 수정하거나 추가할 수 있습니다.</span>
+        <span class="info-icon">💡</span>
+        <span>기관별 기술개발내용을 개조식으로 자동 정리했습니다. 항목을 클릭하여 직접 수정하거나 추가·삭제할 수 있습니다.</span>
       </div>
       <div id="tech-content-list"></div>
       <div class="bg">
-        <button class="btn btn-secondary" onclick="goStep(2)">← 이전</button>
+        <button class="btn btn-ghost" onclick="goStep(2)">← 이전</button>
         <button class="btn btn-primary" onclick="toStep4()">연구기간 설정 →</button>
       </div>
     </div>
   </div>
 
-  <!-- STEP 4 -->
+  <!-- ── STEP 4 ── -->
   <div class="sec" id="section-4">
     <div class="card">
-      <div class="ct">📅 STEP 4 — 연구개발기간 설정</div>
-      <div class="grid2" id="period-ctrl">
-        <div class="fg">
-          <label>연구 단계 수</label>
-          <select id="stage-count" onchange="renderYearInputs()">
-            <option value="1">1단계</option>
-            <option value="2" selected>2단계</option>
-            <option value="3">3단계</option>
-          </select>
+      <div class="ct">
+        <div class="ct-icon">📅</div>
+        <span>연구개발기간 설정</span>
+        <div class="ct-step">STEP 4 / 5</div>
+      </div>
+
+      <div class="period-card">
+        <div class="grid2" style="align-items:start">
+          <div class="fg" style="margin-bottom:0">
+            <label>연구 단계 수</label>
+            <select id="stage-count" onchange="renderYearInputs()">
+              <option value="1">1단계</option>
+              <option value="2" selected>2단계</option>
+              <option value="3">3단계</option>
+            </select>
+          </div>
+          <div style="padding-top:.3rem">
+            <div class="mini-label">단계별 연차 설정</div>
+            <div class="stage-years" id="stage-years"></div>
+          </div>
         </div>
-        <div></div>
       </div>
-      <div class="stage-years" id="stage-years"></div>
-      <div class="bg" style="justify-content:flex-start;margin-bottom:1rem">
-        <button class="btn btn-warn" onclick="buildMatrix()">단계/연차별 기술개발내용 생성 ↓</button>
+
+      <div class="gen-btn-wrap">
+        <button class="btn btn-warn" onclick="buildMatrix()">
+          ✦ &nbsp;단계/연차별 기술개발내용 생성
+        </button>
       </div>
+
       <div id="matrix-wrap"></div>
+
       <div class="bg">
-        <button class="btn btn-secondary" onclick="goStep(3)">← 이전</button>
+        <button class="btn btn-ghost" onclick="goStep(3)">← 이전</button>
         <button class="btn btn-primary" id="to-step5-btn" onclick="toStep5()" style="display:none">추진체계 생성 →</button>
       </div>
     </div>
   </div>
 
-  <!-- STEP 5 -->
+  <!-- ── STEP 5 ── -->
   <div class="sec" id="section-5">
-    <div class="card no-print" style="margin-bottom:.5rem">
-      <div class="ct">🎯 STEP 5 — 추진체계 및 최종 결과물</div>
-      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
-        <button class="btn btn-success" onclick="saveHTML()">💾 HTML 파일 저장</button>
-        <button class="btn btn-secondary" onclick="goStep(4)">← 이전</button>
-      </div>
+    <div class="final-toolbar no-print">
+      <div class="final-toolbar-title">🎯 추진체계 및 최종 결과물</div>
+      <button class="btn btn-ghost btn-sm" onclick="goStep(4)">← 이전</button>
+      <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ 인쇄 / PDF</button>
+      <button class="btn btn-success btn-sm" onclick="saveHTML()">💾 HTML 저장</button>
     </div>
-    <div id="final-output"></div>
+    <div class="card" id="final-output" style="padding:1.5rem"></div>
   </div>
-</div>
+
+</div><!-- /main -->
 
 <script>
 /* ===== STATE ===== */
@@ -283,21 +741,20 @@ const S = {
   totalPeriod: '',
   rfpText: '',
   technologies: [],
-  orgs: [],          // [{id,role,type,desc,cls}]
-  techContent: {},   // {orgId: ['item1','item2',...]}
+  orgs: [],
+  techContent: {},
   stages: 2,
   stageYears: [2,2],
-  matrix: {},        // {stage:{year:{orgId:'text'}}}
+  matrix: {},
 };
 let orgId = 0;
 
-/* ===== STEP DEFS ===== */
 const STEPS = [
-  {n:1,label:'과제 정보'},
-  {n:2,label:'기관 구성'},
-  {n:3,label:'기술개발내용'},
-  {n:4,label:'연구기간'},
-  {n:5,label:'추진체계'},
+  {n:1,label:'과제 정보',icon:'📄'},
+  {n:2,label:'기관 구성',icon:'🏢'},
+  {n:3,label:'기술개발내용',icon:'🔬'},
+  {n:4,label:'연구기간',icon:'📅'},
+  {n:5,label:'추진체계',icon:'🎯'},
 ];
 
 /* ===== TECH → ORG MAPPING ===== */
@@ -399,14 +856,13 @@ const CONTENT_DB = {
   'DEFAULT':['핵심 기술 요소 설계 및 프로토타입 개발','기술 성능 검증 및 최적화 연구','시스템 통합 및 인터페이스 개발','성능 시험 및 기술 완성도 검증','성과물 문서화 및 기술이전 준비'],
 };
 
-/* stage content prefix sets */
 const STAGE_PREFIX = [
   ['요구사항 분석 및 기술 기획','핵심 알고리즘 설계','프로토타입 개발 및 기초 검증'],
   ['핵심 기술 고도화','통합 시스템 구축','성능 최적화 및 중간 검증'],
   ['실증 기반 고도화','양산·상용화 기술 개발','최종 성능 검증 및 인증 획득'],
 ];
 
-/* ===== UTILITIES ===== */
+/* ===== UTILS ===== */
 function showLoading(msg='분석 중...'){
   document.getElementById('loading-text').textContent=msg;
   document.getElementById('loading').classList.add('show');
@@ -415,16 +871,16 @@ function hideLoading(){document.getElementById('loading').classList.remove('show
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg;t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2500);
+  setTimeout(()=>t.classList.remove('show'),2800);
 }
 function $(id){return document.getElementById(id)}
 
-/* ===== STEP NAVIGATION ===== */
+/* ===== STEP NAV ===== */
 function renderStepIndicator(){
   const wrap=$('step-indicator');
   wrap.innerHTML='';
   STEPS.forEach((st,i)=>{
-    const done=S.step>st.n, active=S.step===st.n;
+    const done=S.step>st.n,active=S.step===st.n;
     const div=document.createElement('div');
     div.className='si'+(active?' active':'')+(done?' done':'');
     div.innerHTML=`<div class="sc">${done?'✓':st.n}</div><div class="sl">${st.label}</div>`;
@@ -444,7 +900,7 @@ function goStep(n){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* ===== STEP 1 → STEP 2 ===== */
+/* ===== STEP 1 → 2 ===== */
 function toStep2(){
   const name=$('project-name').value.trim();
   const tech=$('tech-input').value.trim();
@@ -456,27 +912,17 @@ function toStep2(){
   S.technologies=tech.split(/[,\n，、]/).map(t=>t.trim()).filter(Boolean);
   showLoading('기관 구성 분석 중...');
   setTimeout(()=>{
-    buildOrgSuggestions();
-    renderOrgList();
-    hideLoading();
-    goStep(2);
-  },600);
+    buildOrgSuggestions();renderOrgList();hideLoading();goStep(2);
+  },650);
 }
 
 function buildOrgSuggestions(){
-  S.orgs=[];
-  orgId=0;
+  S.orgs=[];orgId=0;
   const techStr=(S.technologies.join(' ')+' '+S.rfpText).toLowerCase();
   let matched=null;
-  for(const m of TECH_MAP){
-    if(m.kw.some(k=>techStr.includes(k))){matched=m;break;}
-  }
+  for(const m of TECH_MAP){if(m.kw.some(k=>techStr.includes(k))){matched=m;break;}}
   if(!matched)matched=DEFAULT_MAP;
-
-  // Main org
   S.orgs.push({id:++orgId,role:'주관연구개발기관',type:matched.main.type,desc:matched.main.desc,cls:'main-org'});
-
-  // Sub orgs
   matched.subs.forEach((s,i)=>{
     const letter=['A','B','C','D'][i]||String.fromCharCode(65+i);
     S.orgs.push({id:++orgId,role:`공동연구개발기관${letter}`,type:s.type,desc:s.desc,cls:'sub-org'});
@@ -494,8 +940,7 @@ function removeOrg(id){
   const org=S.orgs.find(o=>o.id===id);
   if(org&&org.cls==='main-org'){toast('⚠️ 주관연구개발기관은 삭제할 수 없습니다');return;}
   S.orgs=S.orgs.filter(o=>o.id!==id);
-  reindexSubOrgs();
-  renderOrgList();
+  reindexSubOrgs();renderOrgList();
 }
 
 function reindexSubOrgs(){
@@ -509,11 +954,13 @@ function reindexSubOrgs(){
 function renderOrgList(){
   const wrap=$('org-list');
   wrap.innerHTML='';
-  S.orgs.forEach(org=>{
+  S.orgs.forEach((org,idx)=>{
     const d=document.createElement('div');
     d.className=`oc ${org.cls}`;
     d.innerHTML=`
-      <div class="role-badge">${org.role}</div>
+      <div class="role-badge">
+        ${org.cls==='main-org'?'🏛':'🏢'}&nbsp;${org.role}
+      </div>
       ${org.cls!=='main-org'?`<button class="rm-btn" onclick="removeOrg(${org.id})" title="삭제">✕</button>`:''}
       <div class="org-grid">
         <div>
@@ -524,8 +971,7 @@ function renderOrgList(){
           <div class="mini-label">역할 설명</div>
           <input type="text" value="${esc(org.desc)}" onchange="updateOrg(${org.id},'desc',this.value)" placeholder="예) AI 알고리즘 개발">
         </div>
-      </div>
-    `;
+      </div>`;
     wrap.appendChild(d);
   });
 }
@@ -535,20 +981,12 @@ function updateOrg(id,field,val){
   if(org)org[field]=val;
 }
 
-/* ===== STEP 2 → STEP 3 ===== */
+/* ===== STEP 2 → 3 ===== */
 function toStep3(){
   if(S.orgs.length===0){toast('⚠️ 기관을 최소 1개 이상 구성해주세요');return;}
-  // sync from DOM
-  S.orgs.forEach(org=>{
-    const card=document.querySelector(`[data-orgid="${org.id}"]`);
-    // values already synced via onchange
-  });
   showLoading('기술개발내용 생성 중...');
   setTimeout(()=>{
-    generateTechContent();
-    renderTechContentList();
-    hideLoading();
-    goStep(3);
+    generateTechContent();renderTechContentList();hideLoading();goStep(3);
   },700);
 }
 
@@ -557,11 +995,9 @@ function generateTechContent(){
   S.orgs.forEach(org=>{
     let items=CONTENT_DB[org.type];
     if(!items){
-      // partial match
       const k=Object.keys(CONTENT_DB).find(key=>org.type.includes(key.split('·')[0])||key.includes(org.type.split('·')[0]));
       items=k?CONTENT_DB[k]:CONTENT_DB['DEFAULT'];
     }
-    // add tech-specific items
     const extras=[];
     S.technologies.forEach(t=>{
       const tl=t.toLowerCase();
@@ -569,60 +1005,54 @@ function generateTechContent(){
       if(tl.includes('보안')&&(org.type.includes('보안')||org.type.includes('통신')))extras.push('사이버보안 위협 분석 및 대응 기술 개발');
       if(tl.includes('시뮬')&&org.cls==='main-org')extras.push('시뮬레이션 기반 가상 검증 환경 구축');
     });
-    const merged=[...new Set([...items,...extras])].slice(0,6);
-    S.techContent[org.id]=[...merged];
+    S.techContent[org.id]=[...(new Set([...items,...extras]))].slice(0,6);
   });
 }
 
 function renderTechContentList(){
   const wrap=$('tech-content-list');
   wrap.innerHTML='';
-  S.orgs.forEach(org=>{
+  S.orgs.forEach((org,idx)=>{
     const items=S.techContent[org.id]||[];
     const d=document.createElement('div');
     d.className=`tc-card ${org.cls}`;
-    const listHtml=items.map((item,idx)=>`
+    const listHtml=items.map((item,i)=>`
       <div class="tc-item">
-        <span class="bullet">▶</span>
-        <input type="text" value="${esc(item)}" onchange="updateTechItem(${org.id},${idx},this.value)" style="flex:1">
-        <button class="btn btn-icon" style="color:var(--red);background:none;border:none;cursor:pointer;padding:.2rem .4rem" onclick="removeTechItem(${org.id},${idx})">✕</button>
+        <span class="bullet"></span>
+        <input type="text" value="${esc(item)}" onchange="updateTechItem(${org.id},${i},this.value)" style="flex:1">
+        <button class="tc-del-btn" onclick="removeTechItem(${org.id},${i})">✕</button>
       </div>`).join('');
     d.innerHTML=`
       <div class="tc-header">
+        <div class="org-num">${idx+1}</div>
         <span>${org.role}</span>
-        <span style="font-size:.78rem;opacity:.85">(${org.type})</span>
+        <span class="org-type-tag">${org.type}</span>
       </div>
       <div class="tc-body" id="tc-body-${org.id}">
         ${listHtml}
         <button class="add-item-btn" onclick="addTechItem(${org.id})">＋ 항목 추가</button>
-      </div>
-    `;
+      </div>`;
     wrap.appendChild(d);
   });
 }
 
-function updateTechItem(orgId,idx,val){
-  if(S.techContent[orgId])S.techContent[orgId][idx]=val;
-}
+function updateTechItem(orgId,idx,val){if(S.techContent[orgId])S.techContent[orgId][idx]=val;}
 function removeTechItem(orgId,idx){
   if(S.techContent[orgId])S.techContent[orgId].splice(idx,1);
   renderTechContentList();
 }
 function addTechItem(orgId){
   if(!S.techContent[orgId])S.techContent[orgId]=[];
-  S.techContent[orgId].push('새 기술개발내용 입력');
+  S.techContent[orgId].push('새 기술개발내용을 입력하세요');
   renderTechContentList();
 }
 
-/* ===== STEP 3 → STEP 4 ===== */
+/* ===== STEP 3 → 4 ===== */
 function toStep4(){
-  syncTechContent();
-  renderYearInputs();
-  goStep(4);
+  syncTechContent();renderYearInputs();goStep(4);
 }
 
 function syncTechContent(){
-  // Sync from DOM inputs
   S.orgs.forEach(org=>{
     const body=$(`tc-body-${org.id}`);
     if(!body)return;
@@ -640,24 +1070,20 @@ function renderYearInputs(){
     const prev=S.stageYears[i]||2;
     const row=document.createElement('div');
     row.className='sy-row';
-    row.innerHTML=`<label>${i+1}단계 연차</label><input type="number" min="1" max="5" value="${prev}" onchange="updateStageYear(${i},this.value)"> 년`;
+    row.innerHTML=`<label>${i+1}단계</label><input type="number" min="1" max="5" value="${prev}" onchange="updateStageYear(${i},this.value)"><span>년</span>`;
     wrap.appendChild(row);
   }
   S.stageYears=Array.from({length:n},(_,i)=>S.stageYears[i]||2);
 }
 
-function updateStageYear(idx,val){
-  S.stageYears[idx]=Math.max(1,parseInt(val)||1);
-}
+function updateStageYear(idx,val){S.stageYears[idx]=Math.max(1,parseInt(val)||1);}
 
 function buildMatrix(){
-  // Sync year inputs
   for(let i=0;i<S.stages;i++){
     const inputs=document.querySelectorAll('.sy-row input');
     if(inputs[i])S.stageYears[i]=Math.max(1,parseInt(inputs[i].value)||1);
   }
-  generateMatrixContent();
-  renderMatrix();
+  generateMatrixContent();renderMatrix();
   $('to-step5-btn').style.display='';
   toast('✅ 단계·연차별 기술개발내용이 생성되었습니다');
 }
@@ -671,18 +1097,9 @@ function generateMatrixContent(){
       S.matrix[st][yr]={};
       S.orgs.forEach(org=>{
         const items=S.techContent[org.id]||[];
-        const total=items.length;
-        if(total===0){S.matrix[st][yr][org.id]='';return;}
-        // distribute items across stages and years
-        const totalYears=S.stageYears.reduce((a,b)=>a+b,0);
-        let absYear=yr;
-        for(let s=0;s<st;s++)absYear+=S.stageYears[s]||2;
-        const stageRatio=absYear/Math.max(1,totalYears-1);
-        const prefix=STAGE_PREFIX[Math.min(st,STAGE_PREFIX.length-1)][Math.min(yr,2)];
-        // pick items relevant to this stage
-        const chunk=Math.ceil(total/(S.stageYears[st]||2));
-        const start=yr*chunk;
-        const slice=items.slice(start,start+Math.max(1,chunk));
+        if(!items.length){S.matrix[st][yr][org.id]='';return;}
+        const chunk=Math.ceil(items.length/(S.stageYears[st]||2));
+        const slice=items.slice(yr*chunk,yr*chunk+Math.max(1,chunk));
         S.matrix[st][yr][org.id]='• '+slice.join('\n• ');
       });
     }
@@ -691,44 +1108,34 @@ function generateMatrixContent(){
 
 function renderMatrix(){
   const wrap=$('matrix-wrap');
-  // Build header
-  let colHeaders=`<th rowspan="2" style="min-width:100px">기관</th>`;
+  let colHeaders=`<th class="th-org" rowspan="2">기관</th>`;
   for(let st=0;st<S.stages;st++){
-    const yrs=S.stageYears[st]||2;
-    colHeaders+=`<th colspan="${yrs}" class="">${st+1}단계</th>`;
+    colHeaders+=`<th class="th-stage" colspan="${S.stageYears[st]||2}">${st+1}단계</th>`;
   }
   let yearRow='';
   for(let st=0;st<S.stages;st++){
-    const yrs=S.stageYears[st]||2;
-    for(let yr=0;yr<yrs;yr++){
-      yearRow+=`<th class="sub-th">${yr+1}년차</th>`;
+    for(let yr=0;yr<(S.stageYears[st]||2);yr++){
+      yearRow+=`<th class="th-year">${yr+1}년차</th>`;
     }
   }
-  // Rows
   let rows='';
   S.orgs.forEach(org=>{
-    let cells=`<td class="org-cell${org.cls==='sub-org'?' sub':''}">${org.role}<br><small style="font-size:.7rem;color:var(--muted);font-weight:400">${org.type}</small></td>`;
+    let cells=`<td class="org-cell${org.cls==='sub-org'?' sub-cell':''}">${org.role}<small>${org.type}</small></td>`;
     for(let st=0;st<S.stages;st++){
-      const yrs=S.stageYears[st]||2;
-      for(let yr=0;yr<yrs;yr++){
+      for(let yr=0;yr<(S.stageYears[st]||2);yr++){
         const val=(S.matrix[st]&&S.matrix[st][yr]&&S.matrix[st][yr][org.id])||'';
         cells+=`<td><textarea style="width:100%;min-width:140px" onchange="updateMatrix(${st},${yr},${org.id},this.value)">${esc(val)}</textarea></td>`;
       }
     }
     rows+=`<tr>${cells}</tr>`;
   });
-
   wrap.innerHTML=`
-    <div class="matrix-wrap">
+    <div class="matrix-outer">
       <table class="mtbl">
-        <thead>
-          <tr>${colHeaders}</tr>
-          <tr>${yearRow}</tr>
-        </thead>
+        <thead><tr>${colHeaders}</tr><tr>${yearRow}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
-    </div>
-  `;
+    </div>`;
 }
 
 function updateMatrix(st,yr,orgId,val){
@@ -737,105 +1144,107 @@ function updateMatrix(st,yr,orgId,val){
   S.matrix[st][yr][orgId]=val;
 }
 
-/* ===== STEP 4 → STEP 5 ===== */
-function toStep5(){
-  syncMatrix();
-  renderFinalOutput();
-  goStep(5);
-}
-
-function syncMatrix(){
-  const tbs=document.querySelectorAll('#matrix-wrap textarea');
-  // already synced via onchange
-}
+/* ===== STEP 4 → 5 ===== */
+function toStep5(){renderFinalOutput();goStep(5);}
 
 function renderFinalOutput(){
   const wrap=$('final-output');
-  // 1. Org chart
   const mainOrg=S.orgs.find(o=>o.cls==='main-org');
   const subOrgs=S.orgs.filter(o=>o.cls==='sub-org');
+  const totalYears=S.stageYears.reduce((a,b)=>a+b,0);
+  const periodLabel=S.totalPeriod||`총 ${totalYears}년 (${S.stages}단계)`;
 
   const subBoxes=subOrgs.map(o=>`
     <div class="oc-sub-box">
-      ${o.role}<br>
-      <small>${o.type}</small>
+      <div class="oc-role">${o.role}</div>
+      <div class="oc-type">${esc(o.type)}</div>
+      <div class="oc-desc">${esc(o.desc)}</div>
     </div>`).join('');
 
-  // 2. Tech content per org
   const techBlocks=S.orgs.map(org=>{
     const items=S.techContent[org.id]||[];
     return `
     <div class="rs-org ${org.cls}">
       <div class="rs-org-hdr">
         <span>${org.role}</span>
-        <span style="font-weight:400;font-size:.8rem">${org.type}</span>
+        <span class="hdr-type">${esc(org.type)}</span>
       </div>
       <div class="rs-org-body">
-        <ul>${items.map(it=>`<li>${esc(it)}</li>`).join('')}</ul>
+        <ul style="list-style:none">${items.map(it=>`<li>${esc(it)}</li>`).join('')}</ul>
       </div>
     </div>`;
   }).join('');
 
-  // 3. Stage/year matrix summary
   let stageBlocks='';
   for(let st=0;st<S.stages;st++){
     const yrs=S.stageYears[st]||2;
-    let yearRows='';
+    const thOrgs=S.orgs.map(o=>`<th class="${o.cls==='main-org'?'th-main':'th-sub'}">${o.role}<br><span style="font-weight:400;font-size:.68rem;opacity:.85">${esc(o.type)}</span></th>`).join('');
+    let trs='';
     for(let yr=0;yr<yrs;yr++){
       const cells=S.orgs.map(org=>{
         const val=(S.matrix[st]&&S.matrix[st][yr]&&S.matrix[st][yr][org.id])||'';
-        return `<td style="padding:.4rem .6rem;border:1px solid #e2e8f0;vertical-align:top;font-size:.78rem;min-width:130px;white-space:pre-wrap">${esc(val)}</td>`;
+        return `<td>${esc(val)}</td>`;
       }).join('');
-      yearRows+=`<tr><td style="padding:.4rem .7rem;border:1px solid #e2e8f0;font-weight:700;color:var(--accent);white-space:nowrap;font-size:.82rem;background:#f5f3ff">${yr+1}년차</td>${cells}</tr>`;
+      trs+=`<tr><td class="td-yr">${yr+1}년차</td>${cells}</tr>`;
     }
     stageBlocks+=`
-    <div style="margin-bottom:1rem">
-      <div style="font-weight:800;color:var(--primary);background:#eff6ff;padding:.45rem .8rem;border-radius:6px;margin-bottom:.4rem;font-size:.9rem">
-        ${st+1}단계 (${yrs}년)
+    <div class="stage-block">
+      <div class="stage-label">
+        <span style="background:var(--p1);color:#fff;padding:.15rem .5rem;border-radius:12px;font-size:.72rem">${st+1}단계</span>
+        ${yrs}년 과정
       </div>
-      <div style="overflow-x:auto">
-        <table style="border-collapse:collapse;width:100%;min-width:500px">
-          <thead>
-            <tr>
-              <th style="background:var(--primary);color:#fff;padding:.45rem .7rem;border:1px solid #1e3a8a;font-size:.8rem">연차</th>
-              ${S.orgs.map(o=>`<th style="background:${o.cls==='main-org'?'var(--primary)':'var(--accent)'};color:#fff;padding:.45rem .7rem;border:1px solid #1e3a8a;font-size:.78rem;min-width:130px">${o.role}<br><span style="font-weight:400;font-size:.7rem">${o.type}</span></th>`).join('')}
-            </tr>
-          </thead>
-          <tbody>${yearRows}</tbody>
+      <div class="stage-tbl-wrap">
+        <table class="stbl">
+          <thead><tr><th class="th-yr">연차</th>${thOrgs}</tr></thead>
+          <tbody>${trs}</tbody>
         </table>
       </div>
     </div>`;
   }
 
-  // 4. Total period label
-  const totalYears=S.stageYears.reduce((a,b)=>a+b,0);
-  const periodLabel=S.totalPeriod||`총 ${totalYears}년 (${S.stages}단계)`;
-
   wrap.innerHTML=`
-  <div class="card final-wrap" id="print-area">
-    <div class="print-header">
-      <h2>📋 국책과제 연구개발 추진체계</h2>
-      <p style="font-size:1rem;font-weight:700;color:var(--text);margin:.4rem 0">${esc(S.projectName)}</p>
-      <p>연구개발기간: ${esc(periodLabel)}&nbsp;|&nbsp;참여기관 수: ${S.orgs.length}개</p>
-      ${S.technologies.length?`<div style="margin-top:.6rem">${S.technologies.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}
+  <div id="print-area">
+    <div class="doc-header">
+      <div class="doc-header-label">National R&amp;D Project</div>
+      <h2>${esc(S.projectName)||'(과제명 미입력)'}</h2>
+      <div class="doc-meta">
+        <span class="doc-meta-item">📅 ${esc(periodLabel)}</span>
+        <span class="doc-meta-item">🏢 참여기관 ${S.orgs.length}개</span>
+        <span class="doc-meta-item">🔬 기술 ${S.technologies.length}개</span>
+      </div>
+      ${S.technologies.length?`<div class="doc-chips">${S.technologies.map(t=>`<span class="doc-chip">${esc(t)}</span>`).join('')}</div>`:''}
     </div>
 
-    <div class="rs-title">1. 추진체계 (연구기관 구성)</div>
+    <div class="rs-title">
+      <span class="rs-title-num">1</span>
+      추진체계 — 연구기관 구성
+    </div>
     <div class="org-chart-wrap">
       <div class="oc-row">
         <div class="oc-main-box">
-          🏢 ${esc(mainOrg?mainOrg.role:'주관연구개발기관')}<br>
-          <span style="font-weight:400;font-size:.8rem;opacity:.9">${esc(mainOrg?mainOrg.type:'')}</span><br>
-          <span style="font-weight:400;font-size:.75rem;opacity:.8">${esc(mainOrg?mainOrg.desc:'')}</span>
+          <div class="oc-role">${esc(mainOrg?mainOrg.role:'주관연구개발기관')}</div>
+          <div style="font-size:1rem;font-weight:800">${esc(mainOrg?mainOrg.type:'')}</div>
+          <div class="oc-desc">${esc(mainOrg?mainOrg.desc:'')}</div>
         </div>
-        ${subOrgs.length?`<div class="oc-arrow"></div><div class="oc-subs">${subBoxes}</div>`:''}
+        ${subOrgs.length?`
+        <div class="oc-connector">
+          <div class="oc-connector-line"></div>
+          <div class="oc-connector-arrow">▼</div>
+        </div>
+        <div class="oc-subs">${subBoxes}</div>`:''}
       </div>
     </div>
 
-    <div class="rs-title">2. 기관별 기술개발내용</div>
+    <div class="rs-title">
+      <span class="rs-title-num">2</span>
+      기관별 기술개발내용
+    </div>
     ${techBlocks}
 
-    <div class="rs-title">3. 단계·연차별 기술개발 추진 계획</div>
+    <div class="rs-title">
+      <span class="rs-title-num">3</span>
+      단계·연차별 기술개발 추진계획
+    </div>
     ${stageBlocks}
   </div>`;
 }
@@ -847,24 +1256,27 @@ document.getElementById('file-input').addEventListener('change',function(){
 const ua=$('upload-area');
 ua.addEventListener('dragover',e=>{e.preventDefault();ua.classList.add('dragover')});
 ua.addEventListener('dragleave',()=>ua.classList.remove('dragover'));
-ua.addEventListener('drop',e=>{e.preventDefault();ua.classList.remove('dragover');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+ua.addEventListener('drop',e=>{
+  e.preventDefault();ua.classList.remove('dragover');
+  if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);
+});
 
 function handleFile(file){
-  $('file-badge-wrap').innerHTML=`<div class="file-badge">📎 ${esc(file.name)} (${(file.size/1024).toFixed(1)}KB)</div>`;
+  $('file-badge-wrap').innerHTML=`<div class="file-badge">📎 ${esc(file.name)} &nbsp;·&nbsp; ${(file.size/1024).toFixed(1)}KB</div>`;
   if(file.type==='text/plain'){
     const r=new FileReader();
     r.onload=e=>{$('rfp-text').value=e.target.result.slice(0,2000);toast('✅ 파일 내용이 로드되었습니다');};
     r.readAsText(file,'utf-8');
   } else {
-    $('rfp-text').placeholder=`'${file.name}' 파일이 업로드되었습니다. 주요 내용을 직접 입력해주세요.`;
-    toast('📎 파일이 등록되었습니다 (텍스트 파일만 자동 추출됩니다)');
+    $('rfp-text').placeholder=`'${file.name}' 이(가) 업로드되었습니다. RFP 주요 내용을 직접 입력해주세요.`;
+    toast('📎 파일이 등록되었습니다 (TXT 파일만 자동 추출 지원)');
   }
 }
 
 /* ===== TECH CHIPS ===== */
 $('tech-input').addEventListener('input',function(){
   const chips=this.value.split(/[,\n，、]/).map(t=>t.trim()).filter(Boolean);
-  $('tech-chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('');
+  $('tech-chips').innerHTML=chips.map((c,i)=>`<span class="chip ${i%2===0?'chip-blue':'chip-purple'}">${esc(c)}</span>`).join('');
 });
 
 /* ===== SAVE HTML ===== */
@@ -872,26 +1284,50 @@ function saveHTML(){
   const area=$('print-area');
   if(!area){toast('⚠️ 먼저 결과물을 생성해주세요');return;}
   const style=`<style>
-    body{font-family:'Malgun Gothic',sans-serif;margin:2rem;color:#1e293b}
-    .print-header{text-align:center;padding:1.5rem;border-bottom:3px solid #1e40af;margin-bottom:1rem}
-    .print-header h2{font-size:1.3rem;font-weight:900;color:#1e40af;margin-bottom:.3rem}
-    .rs-title{font-size:1rem;font-weight:800;color:#1e40af;margin:1.2rem 0 .6rem;padding:.4rem .8rem;background:#eff6ff;border-radius:6px;border-left:4px solid #1e40af}
-    .rs-org{border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:.6rem;overflow:hidden}
-    .rs-org-hdr{padding:.55rem 1rem;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:.6rem}
-    .main-org .rs-org-hdr{background:#1e40af;color:#fff}
-    .sub-org .rs-org-hdr{background:#7c3aed;color:#fff}
-    .rs-org-body{padding:.65rem 1rem;font-size:.83rem}
-    .rs-org-body li{margin-left:1.2rem;margin-bottom:.25rem;line-height:1.5}
-    .org-chart-wrap{padding:1.5rem;background:#f8faff;border-radius:10px;border:1.5px solid #e2e8f0;margin-bottom:1rem;text-align:center}
-    .oc-main-box{display:inline-block;background:#1e40af;color:#fff;padding:.8rem 2rem;border-radius:8px;font-weight:800;font-size:.9rem;margin-bottom:.5rem}
-    .oc-subs{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
-    .oc-sub-box{background:#fff;border:2px solid #7c3aed;padding:.65rem 1.1rem;border-radius:8px;font-weight:700;font-size:.82rem;text-align:center;min-width:140px;color:#7c3aed}
-    .chip{display:inline-block;background:#eff6ff;color:#1e40af;padding:.18rem .55rem;border-radius:20px;font-size:.72rem;margin:.1rem;border:1px solid #bfdbfe}
-    table{border-collapse:collapse;width:100%}
-    th{background:#1e40af;color:#fff;padding:.45rem .7rem;font-size:.8rem}
-    td{padding:.4rem .6rem;border:1px solid #e2e8f0;font-size:.78rem;vertical-align:top}
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+    body{font-family:'Noto Sans KR',sans-serif;margin:2.5rem;color:#0f172a;background:#fff;max-width:960px}
+    .doc-header{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:16px;padding:2rem 2.5rem;margin-bottom:1.5rem;color:#fff}
+    .doc-header h2{font-size:1.4rem;font-weight:900;margin:.4rem 0}
+    .doc-header-label{font-size:.72rem;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.08em}
+    .doc-meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;font-size:.82rem}
+    .doc-meta-item{background:rgba(255,255,255,.15);padding:.25rem .7rem;border-radius:20px}
+    .doc-chips{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.3rem}
+    .doc-chip{background:rgba(255,255,255,.2);padding:.2rem .65rem;border-radius:20px;font-size:.72rem;border:1px solid rgba(255,255,255,.3)}
+    .rs-title{font-size:.9rem;font-weight:800;margin:1.5rem 0 .75rem;padding:.5rem .9rem;background:#f5f3ff;border-radius:8px;border-left:4px solid #4f46e5;display:flex;align-items:center;gap:.5rem}
+    .rs-title-num{width:22px;height:22px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0}
+    .org-chart-wrap{padding:2rem;background:#f8faff;border-radius:12px;border:1.5px solid #ddd6fe;margin-bottom:1rem;text-align:center}
+    .oc-row{display:flex;flex-direction:column;align-items:center}
+    .oc-main-box{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:.9rem 2.5rem;border-radius:12px;font-weight:800;font-size:.9rem;margin-bottom:.5rem;display:inline-block}
+    .oc-role{font-size:.72rem;opacity:.8;margin-bottom:.15rem}
+    .oc-type{font-size:.8rem;opacity:.85;margin-top:.15rem}
+    .oc-desc{font-size:.73rem;opacity:.7;margin-top:.1rem}
+    .oc-connector-line{width:2px;height:28px;background:#4f46e5;margin:0 auto}
+    .oc-connector-arrow{color:#7c3aed;font-size:.65rem;text-align:center}
+    .oc-subs{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
+    .oc-sub-box{background:#fff;border:2.5px solid #7c3aed;padding:.75rem 1.25rem;border-radius:10px;font-weight:700;font-size:.82rem;text-align:center;min-width:155px;position:relative;overflow:hidden}
+    .oc-sub-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(135deg,#7c3aed,#a855f7)}
+    .rs-org{border-radius:10px;margin-bottom:.75rem;overflow:hidden;border:1px solid #e2e8f0}
+    .rs-org-hdr{padding:.65rem 1.1rem;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:.65rem}
+    .main-org .rs-org-hdr{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff}
+    .sub-org .rs-org-hdr{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+    .hdr-type{font-weight:400;font-size:.78rem;opacity:.85}
+    .rs-org-body{padding:.75rem 1.1rem;font-size:.83rem}
+    .rs-org-body li{padding:.22rem 0 .22rem 1.1rem;position:relative;border-bottom:1px dashed #e2e8f0;line-height:1.55}
+    .rs-org-body li:last-child{border-bottom:none}
+    .rs-org-body li::before{content:'▸';position:absolute;left:0;color:#4f46e5;font-size:.75rem;top:.28rem}
+    .sub-org .rs-org-body li::before{color:#7c3aed}
+    .stage-block{margin-bottom:1.25rem}
+    .stage-label{font-weight:800;font-size:.88rem;background:linear-gradient(135deg,#ede9fe,#dbeafe);padding:.5rem .9rem;border-radius:8px;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;border:1px solid #c4b5fd}
+    .stage-tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid #e2e8f0}
+    .stbl{border-collapse:collapse;width:100%;min-width:500px;font-size:.79rem}
+    .stbl th{padding:.55rem .75rem;font-size:.76rem;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .th-yr{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}
+    .th-main{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff}
+    .th-sub{background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff}
+    .stbl td{padding:.5rem .7rem;border:1px solid #e2e8f0;vertical-align:top;line-height:1.6;white-space:pre-wrap;font-size:.78rem}
+    .td-yr{background:linear-gradient(135deg,#f5f3ff,#ede9fe);font-weight:700;color:#7c3aed;text-align:center;white-space:nowrap}
   </style>`;
-  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(S.projectName)} - 추진체계</title>${style}</head><body>${area.outerHTML}</body></html>`;
+  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(S.projectName)} — 추진체계</title>${style}</head><body>${area.innerHTML}</body></html>`;
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -900,7 +1336,7 @@ function saveHTML(){
   toast('✅ HTML 파일로 저장되었습니다');
 }
 
-/* ===== HTML ESCAPE ===== */
+/* ===== ESCAPE ===== */
 function esc(s){
   if(!s)return'';
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
